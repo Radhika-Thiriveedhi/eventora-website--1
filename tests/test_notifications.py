@@ -22,3 +22,19 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_notifications_count_and_mark_all_read(client):
+    client.post('/auth/login', data={'email': 'custn@test.com', 'password': 'pass123'})
+
+    res_count = client.get('/notifications/count')
+    assert res_count.status_code == 200
+    assert res_count.get_json()['count'] == 2
+
+    res_page = client.get('/notifications/')
+    assert res_page.status_code == 200
+    assert b'Ticket Ready' in res_page.data
+
+    res_read = client.post('/notifications/mark-all-read', follow_redirects=True)
+    assert res_read.status_code == 200
+    assert client.get('/notifications/count').get_json()['count'] == 0
