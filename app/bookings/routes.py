@@ -101,3 +101,19 @@ def confirm(bid):
     db.session.commit()
     flash('Booking confirmed!', 'success')
     return redirect(url_for('bookings.index'))
+
+
+@bookings_bp.route('/<int:bid>/cancel', methods=['POST'])
+@login_required
+def cancel(bid):
+    booking = Booking.query.get_or_404(bid)
+    if (booking.customer_id != current_user.id and
+            current_user.role not in ('admin', 'organizer')):
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('bookings.index'))
+    if booking.status == 'confirmed':
+        booking.payment_status = 'refunded'
+    booking.status = 'cancelled'
+    db.session.commit()
+    flash('Booking cancelled.', 'info')
+    return redirect(url_for('bookings.index'))
