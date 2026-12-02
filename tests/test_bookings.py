@@ -47,3 +47,11 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_booking_created(client):
+    with client.application.app_context():
+        bk = Booking.query.filter_by(booking_ref='EVT-TEST001').first()
+        assert bk is not None
+        assert bk.total_amount == 400.0
+        assert bk.tickets == 2
