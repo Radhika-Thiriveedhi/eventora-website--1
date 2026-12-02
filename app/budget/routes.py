@@ -70,3 +70,16 @@ def add_expense(eid):
     db.session.commit()
     flash('Expense added!', 'success')
     return redirect(url_for('budget.view', eid=eid))
+
+
+@budget_bp.route('/expense/<int:expid>/delete', methods=['POST'])
+@login_required
+@organizer_required
+def delete_expense(expid):
+    exp = Expense.query.get_or_404(expid)
+    budget = Budget.query.get(exp.budget_id)
+    eid = budget.event_id
+    db.session.delete(exp)
+    db.session.commit()
+    flash('Expense removed.', 'info')
+    return redirect(url_for('budget.view', eid=eid))
