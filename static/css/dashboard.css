@@ -1,0 +1,7 @@
+/* ── Chart containers ── */
+.chart-card {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+}
