@@ -67,3 +67,12 @@ class Event(db.Model):
     venue_id = db.Column(db.Integer, db.ForeignKey('venues.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Relationships
+    bookings = db.relationship('Booking', backref='event', lazy='dynamic')
+    budget = db.relationship('Budget', backref='event', uselist=False)
+    guests = db.relationship('Guest', backref='event', lazy='dynamic')
+    vendor_bookings = db.relationship('VendorBooking', backref='event', lazy='dynamic')
+
+    def __repr__(self):
+        return f'<Event {self.title}>'
