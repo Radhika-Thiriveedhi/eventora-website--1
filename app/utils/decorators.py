@@ -14,3 +14,15 @@ def role_required(*roles):
             return f(*args, **kwargs)
         return decorated_function
     return decorator
+
+
+def admin_required(f):
+    return role_required('admin')(f)
+
+
+def organizer_required(f):
+    return role_required('organizer', 'admin')(f)
+
+
+def vendor_required(f):
+    return role_required('vendor', 'admin')(f)
