@@ -190,3 +190,31 @@ class Booking(db.Model):
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+# ─── Budget ──────────────────────────────────────────────────────────────────
+
+class Budget(db.Model):
+    __tablename__ = 'budgets'
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False, unique=True)
+    total_budget = db.Column(db.Float, nullable=False)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    expenses = db.relationship('Expense', backref='budget', lazy='dynamic')
+
+
+class Expense(db.Model):
+    __tablename__ = 'expenses'
+
+    id = db.Column(db.Integer, primary_key=True)
+    budget_id = db.Column(db.Integer, db.ForeignKey('budgets.id'), nullable=False)
+    category = db.Column(db.String(60))  # venue|catering|decoration|photography|lighting|music|transport|other
+    description = db.Column(db.String(300))
+    estimated_amount = db.Column(db.Float)
+    actual_amount = db.Column(db.Float, default=0.0)
+    paid = db.Column(db.Boolean, default=False)
+    vendor_booking_id = db.Column(db.Integer, db.ForeignKey('vendor_bookings.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
