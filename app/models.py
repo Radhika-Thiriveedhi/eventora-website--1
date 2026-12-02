@@ -76,3 +76,48 @@ class Event(db.Model):
 
     def __repr__(self):
         return f'<Event {self.title}>'
+
+
+# ─── Venue ───────────────────────────────────────────────────────────────────
+
+class Venue(db.Model):
+    __tablename__ = 'venues'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    address = db.Column(db.String(300))
+    city = db.Column(db.String(100))
+    state = db.Column(db.String(100))
+    capacity = db.Column(db.Integer)
+    price_per_day = db.Column(db.Float)
+    facilities = db.Column(db.Text)   # JSON-like comma-separated
+    cover_image = db.Column(db.String(200))
+    contact_name = db.Column(db.String(120))
+    contact_phone = db.Column(db.String(20))
+    contact_email = db.Column(db.String(150))
+    is_active = db.Column(db.Boolean, default=True)
+    managed_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationships
+    events = db.relationship('Event', backref='venue', lazy='dynamic')
+    venue_bookings = db.relationship('VenueBooking', backref='venue', lazy='dynamic')
+
+    def __repr__(self):
+        return f'<Venue {self.name}>'
+
+
+class VenueBooking(db.Model):
+    __tablename__ = 'venue_bookings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    venue_id = db.Column(db.Integer, db.ForeignKey('venues.id'), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'))
+    organizer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    start_date = db.Column(db.DateTime, nullable=False)
+    end_date = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(20), default='pending')  # pending|confirmed|rejected|cancelled
+    total_amount = db.Column(db.Float)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
