@@ -12,6 +12,15 @@ notifications_bp = Blueprint('notifications', __name__, url_prefix='/notificatio
 def list_notifications():
     user_notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).all()
     return render_template('notifications/list.html', notifications=user_notifications)
+
+
+@notifications_bp.route('/count')
+@login_required
+def unread_count():
+    count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    return jsonify({'count': count})
+
+
 @notifications_bp.route('/<int:notif_id>/read')
 @login_required
 def mark_read(notif_id):
