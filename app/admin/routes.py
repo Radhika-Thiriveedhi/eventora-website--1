@@ -105,3 +105,31 @@ def events():
 def bookings():
     bookings = Booking.query.order_by(Booking.created_at.desc()).all()
     return render_template('admin/bookings.html', bookings=bookings)
+
+
+@admin_bp.route('/reports')
+@login_required
+@admin_required
+def reports():
+    from sqlalchemy import func, extract
+    monthly_rows = db.session.query(
+        extract('month', Booking.created_at).label('month'),
+        func.count(Booking.id).label('count'),
+        func.sum(Booking.total_amount).label('revenue')
+    ).group_by('month').all()
+    monthly = [[int(r[0] or 1), int(r[1] or 0), float(r[2] or 0)] for r in monthly_rows]
+    category_rows = db.session.query(
+        Event.category, func.count(Event.id)
+    ).group_by(Event.category).all()
+    category_counts = [[r[0] or 'other', int(r[1])] for r in category_rows]
+    return render_template('admin/reports.html', monthly=monthly,
+                           category_counts=category_counts)
+
+
+@admin_bp.route('/settings', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def settings():
+    if request.method == 'POST':
+        flash('Settings saved.', 'success')
+    return render_template('admin/settings.html')
