@@ -95,3 +95,41 @@ def respond_request(bid):
         db.session.commit()
         flash(f'Request {action}.', 'success')
     return redirect(url_for('vendors.requests'))
+
+
+@vendors_bp.route('/book/<int:vid>', methods=['POST'])
+@login_required
+@organizer_required
+def book_vendor(vid):
+    vendor = VendorProfile.query.get_or_404(vid)
+    event_id = request.form.get('event_id')
+    event = Event.query.get_or_404(event_id)
+    if event.organizer_id != current_user.id and current_user.role != 'admin':
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('vendors.detail', vid=vid))
+    existing = VendorBooking.query.filter_by(
+        vendor_id=vid, event_id=event_id
+    ).filter(VendorBooking.status.in_(['pending', 'accepted'])).first()
+    if existing:
+        flash('This vendor is already requested for this event.', 'warning')
+        return redirect(url_for('vendors.detail', vid=vid))
+    vb = VendorBooking(
+        vendor_id=vid,
+        event_id=event_id,
+        organizer_id=current_user.id,
+        service_date=event.event_date,
+        agreed_price=request.form.get('agreed_price') or vendor.base_price,
+        notes=request.form.get('notes')
+    )
+    db.session.add(vb)
+    notif = Notification(
+        user_id=vendor.user_id,
+        title='New Service Request!',
+        message=f'You have a new service request from {current_user.name} for event "{event.title}".',
+        type='info',
+        link=url_for('vendors.requests')
+    )
+    db.session.add(notif)
+    db.session.commit()
+    flash(f'Service request sent to {vendor.business_name}!', 'success')
+    return redirect(url_for('events.detail', eid=event_id))
