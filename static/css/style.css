@@ -162,3 +162,35 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
 .status-cancelled::before { background: var(--brand-rose); }
 
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ── NAVBAR (Public) ── */
+.navbar-public {
+  background: rgba(255,253,249,.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--slate-200);
+  padding: .75rem 0;
+  position: sticky; top: 0; z-index: 1000;
+}
+.navbar-brand-logo {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--slate-900);
+}
+.navbar-brand-logo span { color: var(--brand-amber); }
+
+.nav-link-public {
+  color: var(--slate-700) !important;
+  font-weight: 500;
+  font-size: .9rem;
+  padding: .4rem .8rem !important;
+  border-radius: var(--radius-sm);
+  transition: all .15s;
+}
+.nav-link-public:hover {
+  color: var(--brand-amber) !important;
+  background: var(--warm-100);
+}
+.nav-link-public.active {
+  color: var(--brand-amber) !important;
+  font-weight: 600;
+}
