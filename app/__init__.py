@@ -30,16 +30,17 @@ def create_app(config_name='default'):
     from app.notifications.routes import notifications_bp
     from app.reports.routes import reports_bp
 
-    # pending: app.register_blueprint(auth_bp, url_prefix='/auth')
-    # pending: app.register_blueprint(admin_bp, url_prefix='/admin')
-    # pending: app.register_blueprint(events_bp, url_prefix='/organizer/events')
-    # pending: app.register_blueprint(venues_bp, url_prefix='/venues')
-    # pending: app.register_blueprint(vendors_bp, url_prefix='/vendors')
-    # pending: app.register_blueprint(bookings_bp, url_prefix='/bookings')
-    # pending: app.register_blueprint(budget_bp, url_prefix='/budget')
-    # pending: app.register_blueprint(guests_bp, url_prefix='/guests')
-    # pending: app.register_blueprint(notifications_bp, url_prefix='/notifications')
-    # pending: app.register_blueprint(reports_bp, url_prefix='/reports')
+    app.register_blueprint(public_bp)
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(admin_bp, url_prefix='/admin')
+    app.register_blueprint(events_bp, url_prefix='/organizer/events')
+    app.register_blueprint(venues_bp, url_prefix='/venues')
+    app.register_blueprint(vendors_bp, url_prefix='/vendors')
+    app.register_blueprint(bookings_bp, url_prefix='/bookings')
+    app.register_blueprint(budget_bp, url_prefix='/budget')
+    app.register_blueprint(guests_bp, url_prefix='/guests')
+    app.register_blueprint(notifications_bp, url_prefix='/notifications')
+    app.register_blueprint(reports_bp, url_prefix='/reports')
 
     # Create all tables
     with app.app_context():
