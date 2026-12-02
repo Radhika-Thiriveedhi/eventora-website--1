@@ -724,3 +724,64 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
 .empty-state-icon { font-size: 3rem; color: var(--slate-300); margin-bottom: 1rem; }
 .empty-state-title { font-weight: 700; color: var(--slate-700); font-size: 1.1rem; }
 .empty-state-sub { color: var(--slate-400); font-size: .87rem; margin-top: .4rem; }
+
+/* ── Timeline ── */
+.timeline { position: relative; padding-left: 1.5rem; }
+.timeline::before {
+  content: ''; position: absolute; left: 6px; top: 0; bottom: 0;
+  width: 2px; background: var(--slate-200);
+}
+.timeline-item { position: relative; margin-bottom: 1.25rem; }
+.timeline-dot {
+  position: absolute; left: -1.5rem; top: 4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px currentColor;
+}
+.timeline-dot.amber { color: var(--brand-amber); background: var(--brand-amber); }
+.timeline-dot.green { color: var(--brand-green); background: var(--brand-green); }
+.timeline-dot.rose  { color: var(--brand-rose); background: var(--brand-rose); }
+
+/* ── Mobile sidebar toggle ── */
+.sidebar-toggle {
+  display: none;
+  background: none; border: none;
+  font-size: 1.3rem; color: var(--slate-700); cursor: pointer;
+  padding: .2rem .4rem;
+}
+
+/* ── Overlay (mobile) ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 99;
+}
+
+/* ── Utility ── */
+.text-amber { color: var(--brand-amber) !important; }
+.text-green { color: var(--brand-green) !important; }
+.text-rose  { color: var(--brand-rose) !important; }
+.bg-amber   { background: var(--brand-amber) !important; }
+.bg-green   { background: var(--brand-green) !important; }
+.border-amber { border-color: var(--brand-amber) !important; }
+.rounded-lg { border-radius: var(--radius-lg) !important; }
+.rounded-xl { border-radius: var(--radius-xl) !important; }
+.gap-sm { gap: .5rem; }
+.fw-semibold { font-weight: 600; }
+.fw-black { font-weight: 800; }
+
+/* ── Responsive ── */
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.open { display: block; }
+  .sidebar-toggle { display: block; }
+  .main-content { margin-left: 0; }
+  .hero-section { min-height: auto; padding: 4rem 0 3rem; }
+  .hero-float-card { display: none; }
+}
+@media (max-width: 575px) {
+  .page-content { padding: 1rem; }
+  .hero-stats { gap: 1.2rem; }
+}
