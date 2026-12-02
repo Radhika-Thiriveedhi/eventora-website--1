@@ -12,7 +12,7 @@ def create_app(config_name='default'):
 
     # Ensure instance and upload folders exist
     os.makedirs(app.instance_path, exist_ok=True)
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    os.makedirs(app.config.get('UPLOAD_FOLDER', os.path.join(app.root_path, 'static', 'uploads')), exist_ok=True)
 
     # Init extensions
     db.init_app(app)
