@@ -74,4 +74,35 @@
   </div>
 </section>
 
+<!-- ── HOW IT WORKS ── -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <div class="section-label mb-2">How It Works</div>
+      <h2 class="section-title">Plan an Event in 4 Steps</h2>
+      <p class="section-sub mx-auto mt-2">From idea to execution — Eventora keeps everything under control.</p>
+    </div>
+    <div class="row g-4">
+      {% set steps = [
+        ('1','bi-person-plus-fill','amber','Create Account','Sign up as an organizer, vendor or customer in under 2 minutes.'),
+        ('2','bi-calendar-plus-fill','green','Create Your Event','Add event details, set your budget, and choose the right venue.'),
+        ('3','bi-people-fill','rose','Invite & Assign','Assign vendors, invite guests, and manage everything from your dashboard.'),
+        ('4','bi-graph-up-arrow','teal','Track & Celebrate','Monitor bookings, expenses, and RSVPs — then enjoy the event!')
+      ] %}
+      {% for num, icon, color, title, desc in steps %}
+      <div class="col-6 col-lg-3">
+        <div class="text-center p-3">
+          <div style="width:64px;height:64px;background:{% if color=='amber' %}#fef3c7{% elif color=='green' %}#d1fae5{% elif color=='rose' %}#ffe4e6{% else %}#ccfbf1{% endif %};border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:{% if color=='amber' %}var(--brand-amber){% elif color=='green' %}var(--brand-green){% elif color=='rose' %}var(--brand-rose){% else %}var(--brand-teal){% endif %};margin:0 auto 1rem;">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--slate-400);margin-bottom:.4rem;">STEP {{ num }}</div>
+          <h5 style="font-size:1rem;font-weight:700;color:var(--slate-900);margin-bottom:.5rem;">{{ title }}</h5>
+          <p style="font-size:.85rem;color:var(--slate-500);line-height:1.6;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
 {% endblock %}
