@@ -48,3 +48,25 @@ def set_budget(eid):
     db.session.commit()
     flash('Budget set!', 'success')
     return redirect(url_for('budget.view', eid=eid))
+
+
+@budget_bp.route('/event/<int:eid>/add-expense', methods=['POST'])
+@login_required
+@organizer_required
+def add_expense(eid):
+    budget = Budget.query.filter_by(event_id=eid).first()
+    if not budget:
+        flash('Set a budget for this event first.', 'warning')
+        return redirect(url_for('budget.view', eid=eid))
+    exp = Expense(
+        budget_id=budget.id,
+        category=request.form.get('category', 'other'),
+        description=request.form.get('description', '').strip(),
+        estimated_amount=float(request.form.get('estimated_amount') or 0),
+        actual_amount=float(request.form.get('actual_amount') or 0),
+        paid=bool(request.form.get('paid'))
+    )
+    db.session.add(exp)
+    db.session.commit()
+    flash('Expense added!', 'success')
+    return redirect(url_for('budget.view', eid=eid))
