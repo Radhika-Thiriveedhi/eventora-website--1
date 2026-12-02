@@ -75,3 +75,50 @@ img { max-width: 100%; display: block; }
 /* ── Typography ── */
 h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
 .font-serif { font-family: var(--font-serif); }
+
+/* ── Buttons ── */
+.btn { font-family: var(--font-sans); font-weight: 500; border-radius: var(--radius-sm); transition: all .18s ease; }
+
+.btn-primary {
+  background: var(--brand-amber);
+  border-color: var(--brand-amber);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--brand-amber-d);
+  border-color: var(--brand-amber-d);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(217,119,6,.35);
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: var(--brand-green);
+  border-color: var(--brand-green);
+  color: #fff;
+}
+.btn-success:hover {
+  background: #047857;
+  border-color: #047857;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: var(--brand-rose);
+  border-color: var(--brand-rose);
+  color: #fff;
+}
+
+.btn-outline-primary {
+  color: var(--brand-amber);
+  border-color: var(--brand-amber);
+}
+.btn-outline-primary:hover {
+  background: var(--brand-amber);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-sm { font-size: .8rem; padding: .3rem .7rem; }
+.btn-lg { font-size: 1rem; padding: .75rem 2rem; }
