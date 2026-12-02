@@ -436,3 +436,16 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
   border-radius: var(--radius-md);
   padding: .7rem 2rem;
 }
+
+/* ── Footer ── */
+.footer-dark {
+  background: var(--slate-900);
+  color: rgba(255,255,255,.65);
+  padding: 3.5rem 0 1.5rem;
+}
+.footer-logo { font-family: var(--font-serif); font-size: 1.5rem; color: #fff; }
+.footer-logo span { color: var(--brand-amber); }
+.footer-link { color: rgba(255,255,255,.5); font-size: .87rem; transition: color .15s; }
+.footer-link:hover { color: var(--brand-amber-l); }
+.footer-heading { color: #fff; font-weight: 600; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; }
+.footer-divider { border-color: rgba(255,255,255,.08); }
