@@ -1,0 +1,14 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}System Notifications{% endblock %}
+
+{% block sidebar_nav %}
+<a href="{{ url_for('public.dashboard_redirect') }}" class="sidebar-link"><i class="bi bi-grid nav-icon"></i> Dashboard</a>
+<a href="{{ url_for('notifications.index') }}" class="sidebar-link active"><i class="bi bi-bell nav-icon"></i> Notifications</a>
+<a href="{{ url_for('auth.profile') }}" class="sidebar-link"><i class="bi bi-person nav-icon"></i> Profile</a>
+<a href="{{ url_for('public.home') }}" class="sidebar-link"><i class="bi bi-house nav-icon"></i> Public Site</a>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3"><!-- Layout scaffold --></div>
+{% endblock %}
