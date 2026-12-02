@@ -85,3 +85,51 @@ def logout():
     logout_user()
     flash('You have been logged out.', 'info')
     return redirect(url_for('public.home'))
+
+
+@auth_bp.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip().lower()
+        user = User.query.filter_by(email=email).first()
+        flash('If that email exists, a reset link has been sent. (Demo: use the reset form directly)', 'info')
+        if user:
+            session['reset_user_id'] = user.id
+        return redirect(url_for('auth.reset_password'))
+    return render_template('auth/forgot_password.html')
+
+
+@auth_bp.route('/reset-password', methods=['GET', 'POST'])
+def reset_password():
+    user_id = session.get('reset_user_id')
+    if not user_id:
+        flash('Please request a password reset first.', 'warning')
+        return redirect(url_for('auth.forgot_password'))
+    if request.method == 'POST':
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm_password', '')
+        if len(password) < 6:
+            flash('Password must be at least 6 characters.', 'danger')
+        elif password != confirm:
+            flash('Passwords do not match.', 'danger')
+        else:
+            user = User.query.get(user_id)
+            user.set_password(password)
+            db.session.commit()
+            session.pop('reset_user_id', None)
+            flash('Password reset successful! Please log in.', 'success')
+            return redirect(url_for('auth.login'))
+    return render_template('auth/reset_password.html')
+
+
+@auth_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    if request.method == 'POST':
+        current_user.name = request.form.get('name', current_user.name).strip()
+        current_user.phone = request.form.get('phone', current_user.phone)
+        current_user.bio = request.form.get('bio', current_user.bio)
+        db.session.commit()
+        flash('Profile updated successfully.', 'success')
+        return redirect(url_for('auth.profile'))
+    return render_template('auth/profile.html')
