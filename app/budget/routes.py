@@ -26,3 +26,25 @@ def view(eid):
                            expenses=expenses, total_estimated=total_estimated,
                            total_actual=total_actual, remaining=remaining,
                            categories=categories)
+
+
+@budget_bp.route('/event/<int:eid>/set', methods=['POST'])
+@login_required
+@organizer_required
+def set_budget(eid):
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('events.index'))
+    amount = float(request.form.get('total_budget', 0))
+    budget = Budget.query.filter_by(event_id=eid).first()
+    if budget:
+        budget.total_budget = amount
+        budget.notes = request.form.get('notes', budget.notes)
+    else:
+        budget = Budget(event_id=eid, total_budget=amount,
+                        notes=request.form.get('notes'))
+        db.session.add(budget)
+    db.session.commit()
+    flash('Budget set!', 'success')
+    return redirect(url_for('budget.view', eid=eid))
