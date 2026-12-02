@@ -1,0 +1,73 @@
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import Event, Venue, VendorProfile, Booking, Budget, Expense, Guest, Notification, VendorBooking
+from app.utils.decorators import organizer_required
+from app.utils.helpers import generate_booking_ref, slugify
+from datetime import datetime
+
+events_bp = Blueprint('events', __name__)
+
+
+@events_bp.route('/')
+@login_required
+def index():
+    if current_user.role == 'organizer':
+        evts = Event.query.filter_by(organizer_id=current_user.id).order_by(Event.event_date.desc()).all()
+    elif current_user.role == 'admin':
+        evts = Event.query.order_by(Event.event_date.desc()).all()
+    else:
+        evts = Event.query.filter_by(is_public=True).order_by(Event.event_date.desc()).all()
+    return render_template('organizer/events.html', events=evts)
+
+
+@events_bp.route('/create', methods=['GET', 'POST'])
+@login_required
+@organizer_required
+def create():
+    venues = Venue.query.filter_by(is_active=True).all()
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        if not title:
+            flash('Event title is required.', 'danger')
+            return render_template('organizer/create_event.html', venues=venues)
+        date_str = request.form.get('event_date', '')
+        end_str = request.form.get('end_date', '')
+        try:
+            event_date = datetime.strptime(date_str, '%Y-%m-%dT%H:%M')
+        except ValueError:
+            flash('Invalid event date.', 'danger')
+            return render_template('organizer/create_event.html', venues=venues)
+        end_date = None
+        if end_str:
+            try:
+                end_date = datetime.strptime(end_str, '%Y-%m-%dT%H:%M')
+            except ValueError:
+                pass
+        slug_base = slugify(title)
+        slug = slug_base
+        counter = 1
+        while Event.query.filter_by(slug=slug).first():
+            slug = f'{slug_base}-{counter}'
+            counter += 1
+        venue_id = request.form.get('venue_id') or None
+        event = Event(
+            title=title,
+            slug=slug,
+            description=request.form.get('description'),
+            category=request.form.get('category', 'other'),
+            status=request.form.get('status', 'draft'),
+            event_date=event_date,
+            end_date=end_date,
+            location=request.form.get('location'),
+            expected_attendees=request.form.get('expected_attendees') or None,
+            is_public=bool(request.form.get('is_public')),
+            ticket_price=float(request.form.get('ticket_price') or 0),
+            organizer_id=current_user.id,
+            venue_id=venue_id
+        )
+        db.session.add(event)
+        db.session.commit()
+        flash(f'Event "{title}" created successfully!', 'success')
+        return redirect(url_for('events.detail', eid=event.id))
+    return render_template('organizer/create_event.html', venues=venues)
