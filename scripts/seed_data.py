@@ -120,4 +120,54 @@ with app.app_context():
     db.session.add_all([admin, organizer1, organizer2, vendor_user1, vendor_user2, vendor_user3, customer1, customer2])
     db.session.commit()
 
+    # 2. VENDOR PROFILES
+    print("Seeding Vendor Profiles...")
+    vp1 = VendorProfile(
+        user_id=vendor_user1.id,
+        business_name="Vikramaditya Catering Co.",
+        category="catering",
+        description="Providing luxury culinary experiences from royal Awadhi & Rajasthani spreads to contemporary European live counters.",
+        base_price=45000,
+        price_unit="per event",
+        is_verified=True,
+        is_available=True,
+        rating=4.9,
+        total_reviews=18,
+        location="Bandra, Mumbai",
+        website="https://vikramadityacatering.com"
+    )
+
+    vp2 = VendorProfile(
+        user_id=vendor_user2.id,
+        business_name="Lumiere Cinematic Studios",
+        category="photography",
+        description="Documenting moments that matter with 4K cinematography, drone aerial coverage, and fine-art candid photography.",
+        base_price=35000,
+        price_unit="per day",
+        is_verified=True,
+        is_available=True,
+        rating=4.8,
+        total_reviews=24,
+        location="Colaba, Mumbai",
+        website="https://lumierestudios.in"
+    )
+
+    vp3 = VendorProfile(
+        user_id=vendor_user3.id,
+        business_name="Aura Sound & Stage Lighting",
+        category="lighting",
+        description="Comprehensive audiovisual production, trussing, beam projection, and acoustics calibration for corporate fests and concerts.",
+        base_price=50000,
+        price_unit="per event",
+        is_verified=True,
+        is_available=True,
+        rating=4.7,
+        total_reviews=12,
+        location="Andheri, Mumbai",
+        website="https://aurasound.in"
+    )
+
+    db.session.add_all([vp1, vp2, vp3])
+    db.session.commit()
+
     db.session.commit()
