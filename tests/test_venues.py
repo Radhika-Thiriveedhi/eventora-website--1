@@ -24,3 +24,9 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_venues_list(client):
+    res = client.get('/venues/')
+    assert res.status_code == 200
+    assert b"Emerald Banquet" in res.data
