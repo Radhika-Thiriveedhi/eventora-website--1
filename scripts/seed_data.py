@@ -221,4 +221,73 @@ with app.app_context():
     db.session.add_all([v1, v2, v3])
     db.session.commit()
 
+    # 4. EVENTS
+    print("Seeding Events...")
+    ev1 = Event(
+        title="Royal Maratha Wedding & Sangeet Gala",
+        slug="royal-maratha-wedding-sangeet-gala",
+        description="An ethereal three-day traditional wedding extravaganza celebrating romance and heritage with live sufi music, traditional folk dances, and gourmet feast.",
+        category="wedding",
+        status="planned",
+        event_date=now + timedelta(days=25, hours=18),
+        end_date=now + timedelta(days=26, hours=2),
+        location="The Grand Palace Banquet & Lawn, Navi Mumbai",
+        expected_attendees=450,
+        is_public=True,
+        ticket_price=0.0,
+        organizer_id=organizer1.id,
+        venue_id=v1.id
+    )
+
+    ev2 = Event(
+        title="Future Tech & AI Global Summit 2025",
+        slug="future-tech-ai-global-summit-2025",
+        description="Gathering top engineers, product designers, and VC investors to discuss agentic workflows, autonomous systems, and enterprise intelligence.",
+        category="corporate",
+        status="planned",
+        event_date=now + timedelta(days=12, hours=9),
+        end_date=now + timedelta(days=12, hours=18),
+        location="Horizon Rooftop Lounge & Convention, Mumbai",
+        expected_attendees=250,
+        is_public=True,
+        ticket_price=1499.0,
+        organizer_id=organizer1.id,
+        venue_id=v2.id
+    )
+
+    ev3 = Event(
+        title="Acoustic Sunset Indie Music Fest",
+        slug="acoustic-sunset-indie-music-fest",
+        description="Under the open skies: a relaxed evening of indie singer-songwriters, artisanal food trucks, and acoustic melodies at sunset.",
+        category="concert",
+        status="planned",
+        event_date=now + timedelta(days=18, hours=16),
+        end_date=now + timedelta(days=18, hours=22),
+        location="Serenity Heritage Garden Estate, Karjat",
+        expected_attendees=400,
+        is_public=True,
+        ticket_price=799.0,
+        organizer_id=organizer2.id,
+        venue_id=v3.id
+    )
+
+    ev4 = Event(
+        title="Annual Founders Gala & Angel Dinner",
+        slug="annual-founders-gala-angel-dinner",
+        description="Exclusive black-tie dinner and networking gala for early-stage startup founders and angel networks.",
+        category="corporate",
+        status="ongoing",
+        event_date=now + timedelta(days=2, hours=19),
+        end_date=now + timedelta(days=2, hours=23),
+        location="Horizon Rooftop Lounge, Mumbai",
+        expected_attendees=120,
+        is_public=True,
+        ticket_price=2999.0,
+        organizer_id=organizer1.id,
+        venue_id=v2.id
+    )
+
+    db.session.add_all([ev1, ev2, ev3, ev4])
+    db.session.commit()
+
     db.session.commit()
