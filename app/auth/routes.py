@@ -120,3 +120,16 @@ def reset_password():
             flash('Password reset successful! Please log in.', 'success')
             return redirect(url_for('auth.login'))
     return render_template('auth/reset_password.html')
+
+
+@auth_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    if request.method == 'POST':
+        current_user.name = request.form.get('name', current_user.name).strip()
+        current_user.phone = request.form.get('phone', current_user.phone)
+        current_user.bio = request.form.get('bio', current_user.bio)
+        db.session.commit()
+        flash('Profile updated successfully.', 'success')
+        return redirect(url_for('auth.profile'))
+    return render_template('auth/profile.html')
