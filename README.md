@@ -90,3 +90,12 @@ python run.py
 Open your browser and navigate to **`http://localhost:5000`**.
 
 ---
+
+## 🔑 Pre-Configured Demo Accounts
+
+| Role | Email | Password | Access Highlights |
+|---|---|---|---|
+| **Admin** | `admin@eventora.com` | `admin123` | Platform analytics, vendor verification, user toggle |
+| **Organizer** | `organizer@eventora.com` | `test123` | Event creation, budget tracker, guest RSVP, venues |
+| **Vendor** | `vendor@eventora.com` | `test123` | Manage catering service, accept/reject requests, earnings |
+| **Customer** | `customer@eventora.com` | `test123` | Browse public events, ticket booking, view receipt |
