@@ -133,3 +133,15 @@ def book_vendor(vid):
     db.session.commit()
     flash(f'Service request sent to {vendor.business_name}!', 'success')
     return redirect(url_for('events.detail', eid=event_id))
+
+
+@vendors_bp.route('/earnings')
+@login_required
+@vendor_required
+def earnings():
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile:
+        return redirect(url_for('vendors.my_profile'))
+    completed = VendorBooking.query.filter_by(vendor_id=profile.id, status='completed').all()
+    total = sum(b.agreed_price or 0 for b in completed)
+    return render_template('vendor/earnings.html', bookings=completed, total=total)
