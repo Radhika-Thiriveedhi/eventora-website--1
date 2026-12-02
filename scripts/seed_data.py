@@ -369,4 +369,102 @@ with app.app_context():
     db.session.add_all([bk1, bk2, bk3])
     db.session.commit()
 
+    # 8. VENDOR BOOKINGS
+    print("Seeding Vendor Bookings...")
+    vb1 = VendorBooking(
+        vendor_id=vp1.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        service_date=ev1.event_date,
+        status="accepted",
+        agreed_price=105000,
+        notes="Royal banquet menu for 450 guests confirmed."
+    )
+    vb2 = VendorBooking(
+        vendor_id=vp2.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        service_date=ev1.event_date,
+        status="accepted",
+        agreed_price=48000,
+        notes="Traditional & drone coverage across sangeet and wedding ritual."
+    )
+    vb3 = VendorBooking(
+        vendor_id=vp3.id,
+        event_id=ev2.id,
+        organizer_id=organizer1.id,
+        service_date=ev2.event_date,
+        status="accepted",
+        agreed_price=48000,
+        notes="Keynote audio podium, lapels, and video wall synchronization."
+    )
+    db.session.add_all([vb1, vb2, vb3])
     db.session.commit()
+
+    # 9. VENUE BOOKINGS
+    print("Seeding Venue Bookings...")
+    vnb1 = VenueBooking(
+        venue_id=v1.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        start_date=ev1.event_date,
+        end_date=ev1.event_date + timedelta(days=1),
+        status="confirmed",
+        total_amount=120000,
+        notes="Full complex reservation with parking and greenrooms."
+    )
+    db.session.add(vnb1)
+
+    # 10. REVIEWS
+    print("Seeding Vendor Reviews...")
+    vr1 = VendorReview(
+        vendor_id=vp1.id,
+        reviewer_id=customer1.id,
+        event_id=ev1.id,
+        rating=5,
+        comment="Outstanding food quality! The Awadhi biryani and live dessert counters were praised by every single guest."
+    )
+    vr2 = VendorReview(
+        vendor_id=vp2.id,
+        reviewer_id=customer2.id,
+        event_id=ev2.id,
+        rating=5,
+        comment="Extremely punctual, unobtrusive candid shots, and the teaser video delivered within 48 hours!"
+    )
+    db.session.add_all([vr1, vr2])
+
+    # 11. NOTIFICATIONS
+    print("Seeding Notifications...")
+    n1 = Notification(
+        user_id=organizer1.id,
+        title="Service Request Accepted",
+        message="Vikramaditya Catering Co. accepted your catering booking for Royal Maratha Wedding.",
+        type="success",
+        is_read=False
+    )
+    n2 = Notification(
+        user_id=customer1.id,
+        title="Booking Confirmed",
+        message=f"Your booking for Future Tech & AI Global Summit (Ref: {bk1.booking_ref}) has been confirmed.",
+        type="success",
+        is_read=False
+    )
+    n3 = Notification(
+        user_id=admin.id,
+        title="Platform Status Healthy",
+        message="System initial demo data successfully loaded into local SQLite database.",
+        type="info",
+        is_read=False
+    )
+    db.session.add_all([n1, n2, n3])
+    db.session.commit()
+
+    print("\n=======================================================")
+    print("DEMO DATA SEEDED SUCCESSFULLY FOR EVENTORA!")
+    print("=======================================================")
+    print("Demo Logins Available:")
+    print("1. Admin:      admin@eventora.com     / admin123")
+    print("2. Organizer:  organizer@eventora.com / test123")
+    print("3. Vendor:     vendor@eventora.com    / test123")
+    print("4. Customer:   customer@eventora.com  / test123")
+    print("=======================================================\n")
