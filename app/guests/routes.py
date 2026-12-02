@@ -54,3 +54,47 @@ def add_guest(eid):
     db.session.commit()
     flash(f'Guest "{name}" added.', 'success')
     return redirect(url_for('guests.list_guests', eid=eid))
+
+
+@guests_bp.route('/event/<int:eid>/import', methods=['POST'])
+@login_required
+@organizer_required
+def import_guests(eid):
+    event = Event.query.get_or_404(eid)
+    file = request.files.get('csv_file')
+    if not file or not file.filename.endswith('.csv'):
+        flash('Please upload a CSV file.', 'danger')
+        return redirect(url_for('guests.list_guests', eid=eid))
+    content = file.stream.read().decode('utf-8')
+    reader = csv.DictReader(io.StringIO(content))
+    added = 0
+    for row in reader:
+        name = row.get('name', '').strip()
+        if not name:
+            continue
+        guest = Guest(
+            event_id=eid,
+            name=name,
+            email=row.get('email', ''),
+            phone=row.get('phone', ''),
+            invitation_code=generate_invitation_code()
+        )
+        db.session.add(guest)
+        added += 1
+    db.session.commit()
+    flash(f'{added} guests imported successfully!', 'success')
+    return redirect(url_for('guests.list_guests', eid=eid))
+
+
+@guests_bp.route('/event/<int:eid>/checkin/<int:gid>', methods=['POST'])
+@login_required
+@organizer_required
+def checkin(eid, gid):
+    from datetime import datetime
+    guest = Guest.query.get_or_404(gid)
+    guest.checked_in = True
+    guest.checked_in_at = datetime.utcnow()
+    guest.rsvp_status = 'confirmed'
+    db.session.commit()
+    flash(f'{guest.name} checked in!', 'success')
+    return redirect(url_for('guests.list_guests', eid=eid))
