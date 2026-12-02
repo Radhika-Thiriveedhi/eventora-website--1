@@ -190,3 +190,64 @@ class Booking(db.Model):
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+# ─── Budget ──────────────────────────────────────────────────────────────────
+
+class Budget(db.Model):
+    __tablename__ = 'budgets'
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False, unique=True)
+    total_budget = db.Column(db.Float, nullable=False)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    expenses = db.relationship('Expense', backref='budget', lazy='dynamic')
+
+
+class Expense(db.Model):
+    __tablename__ = 'expenses'
+
+    id = db.Column(db.Integer, primary_key=True)
+    budget_id = db.Column(db.Integer, db.ForeignKey('budgets.id'), nullable=False)
+    category = db.Column(db.String(60))  # venue|catering|decoration|photography|lighting|music|transport|other
+    description = db.Column(db.String(300))
+    estimated_amount = db.Column(db.Float)
+    actual_amount = db.Column(db.Float, default=0.0)
+    paid = db.Column(db.Boolean, default=False)
+    vendor_booking_id = db.Column(db.Integer, db.ForeignKey('vendor_bookings.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ─── Guest ───────────────────────────────────────────────────────────────────
+
+class Guest(db.Model):
+    __tablename__ = 'guests'
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(150))
+    phone = db.Column(db.String(20))
+    invitation_code = db.Column(db.String(20), unique=True)
+    rsvp_status = db.Column(db.String(20), default='pending')  # pending|confirmed|declined
+    checked_in = db.Column(db.Boolean, default=False)
+    checked_in_at = db.Column(db.DateTime)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ─── Notification ────────────────────────────────────────────────────────────
+
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    type = db.Column(db.String(30), default='info')  # info|success|warning|danger
+    is_read = db.Column(db.Boolean, default=False)
+    link = db.Column(db.String(300))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
