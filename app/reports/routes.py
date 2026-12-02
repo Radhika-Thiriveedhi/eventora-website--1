@@ -41,3 +41,27 @@ def index():
                            total_revenue=total_revenue, total_bookings=total_bookings,
                            total_events=total_events, category_data=category_data,
                            monthly_data=monthly_data)
+
+
+@reports_bp.route('/event/<int:eid>')
+@login_required
+@organizer_required
+def event_report(eid):
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        from flask import flash, redirect, url_for
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('reports.index'))
+    bookings = event.bookings.all()
+    guests = event.guests.all()
+    budget = Budget.query.filter_by(event_id=eid).first()
+    expenses = budget.expenses.all() if budget else []
+    confirmed_guests = sum(1 for g in guests if g.rsvp_status == 'confirmed')
+    confirmed_bookings = sum(1 for b in bookings if b.status == 'confirmed')
+    total_revenue = sum(b.total_amount or 0 for b in bookings if b.payment_status == 'paid')
+    total_expenses = sum(e.actual_amount or 0 for e in expenses)
+    return render_template('reports/event_report.html', event=event, bookings=bookings,
+                           guests=guests, budget=budget, expenses=expenses,
+                           confirmed_guests=confirmed_guests,
+                           confirmed_bookings=confirmed_bookings,
+                           total_revenue=total_revenue, total_expenses=total_expenses)
