@@ -1,0 +1,4 @@
+/**
+ * Eventora - Bookings Helpers
+ */
+
