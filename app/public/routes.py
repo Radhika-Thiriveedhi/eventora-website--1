@@ -87,3 +87,21 @@ def organizer_home():
                            total_events=total_events, total_bookings=total_bookings,
                            total_guests=total_guests, pending_requests=pending_requests,
                            recent_bookings=recent_bookings, unread=unread)
+
+
+@public_bp.route('/customer')
+@login_required
+def customer_home():
+    if current_user.role not in ('customer', 'admin'):
+        return redirect(url_for('public.dashboard_redirect'))
+    from app.models import Booking, Event, Notification
+    my_bookings = Booking.query.filter_by(customer_id=current_user.id).order_by(
+        Booking.created_at.desc()).limit(5).all()
+    upcoming_events = Event.query.filter_by(is_public=True, status='planned').order_by(
+        Event.event_date).limit(6).all()
+    unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    total_bookings = Booking.query.filter_by(customer_id=current_user.id).count()
+    confirmed = Booking.query.filter_by(customer_id=current_user.id, status='confirmed').count()
+    return render_template('customer/dashboard.html', my_bookings=my_bookings,
+                           upcoming_events=upcoming_events, unread=unread,
+                           total_bookings=total_bookings, confirmed=confirmed)
