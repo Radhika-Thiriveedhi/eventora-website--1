@@ -18,3 +18,25 @@ def slugify(text):
     s = re.sub(r'[^\w\s-]', '', s)
     s = re.sub(r'[-\s]+', '-', s)
     return s.strip('-')
+
+
+def format_currency(amount, symbol='₹'):
+    if amount is None:
+        return f'{symbol}0'
+    return f'{symbol}{amount:,.0f}'
+
+
+def time_ago(dt):
+    now = datetime.utcnow()
+    diff = now - dt
+    if diff.days > 365:
+        return f'{diff.days // 365}y ago'
+    elif diff.days > 30:
+        return f'{diff.days // 30}mo ago'
+    elif diff.days > 0:
+        return f'{diff.days}d ago'
+    elif diff.seconds > 3600:
+        return f'{diff.seconds // 3600}h ago'
+    elif diff.seconds > 60:
+        return f'{diff.seconds // 60}m ago'
+    return 'just now'
