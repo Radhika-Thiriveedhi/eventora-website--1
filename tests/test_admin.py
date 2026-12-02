@@ -37,3 +37,23 @@ def test_admin_requires_admin_role(client):
     client.post('/auth/login', data={'email': 'org@test.com', 'password': 'pass123'})
     res = client.get('/admin/')
     assert res.status_code == 403
+
+
+def test_admin_verify_vendor_and_toggle_user(client):
+    client.post('/auth/login', data={'email': 'admin@test.com', 'password': 'admin123'})
+    dash = client.get('/admin/')
+    assert dash.status_code == 200
+
+    with client.application.app_context():
+        vp = VendorProfile.query.filter_by(business_name='Starlight Decor').first()
+        org = User.query.filter_by(email='org@test.com').first()
+        vid, uid = vp.id, org.id
+
+    res_v = client.get(f'/admin/vendors/{vid}/verify', follow_redirects=True)
+    assert res_v.status_code == 200
+    res_u = client.get(f'/admin/users/{uid}/toggle', follow_redirects=True)
+    assert res_u.status_code == 200
+
+    with client.application.app_context():
+        assert VendorProfile.query.get(vid).is_verified is True
+        assert User.query.get(uid).is_active is False
