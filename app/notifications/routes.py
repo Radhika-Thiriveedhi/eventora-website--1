@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Notification
@@ -7,12 +7,11 @@ notifications_bp = Blueprint('notifications', __name__, url_prefix='/notificatio
 
 
 @notifications_bp.route('/')
+@notifications_bp.route('/inbox', endpoint='index')
 @login_required
 def list_notifications():
     user_notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).all()
     return render_template('notifications/list.html', notifications=user_notifications)
-
-
 @notifications_bp.route('/<int:notif_id>/read')
 @login_required
 def mark_read(notif_id):
