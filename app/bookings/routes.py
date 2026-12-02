@@ -21,3 +21,49 @@ def index():
     else:
         bks = Booking.query.order_by(Booking.created_at.desc()).all()
     return render_template('bookings/list.html', bookings=bks)
+
+
+@bookings_bp.route('/book/<int:eid>', methods=['GET', 'POST'])
+@login_required
+def book_event(eid):
+    event = Event.query.get_or_404(eid)
+    if event.status not in ('planned', 'ongoing'):
+        flash('This event is not currently accepting bookings.', 'warning')
+        return redirect(url_for('public.event_detail', eid=eid))
+    if request.method == 'POST':
+        tickets = int(request.form.get('tickets', 1))
+        if tickets < 1:
+            flash('Invalid ticket count.', 'danger')
+            return redirect(url_for('bookings.book_event', eid=eid))
+        total = (event.ticket_price or 0) * tickets
+        ref = generate_booking_ref()
+        bk = Booking(
+            booking_ref=ref,
+            event_id=eid,
+            customer_id=current_user.id,
+            tickets=tickets,
+            total_amount=total,
+            status='pending',
+            notes=request.form.get('notes')
+        )
+        db.session.add(bk)
+        notif_c = Notification(
+            user_id=current_user.id,
+            title='Booking Submitted!',
+            message=f'Your booking for "{event.title}" (Ref: {ref}) has been submitted and is pending confirmation.',
+            type='info'
+        )
+        notif_o = Notification(
+            user_id=event.organizer_id,
+            title='New Booking Request',
+            message=f'{current_user.name} has booked {tickets} ticket(s) for "{event.title}".',
+            type='info'
+        )
+        db.session.add(notif_c)
+        db.session.add(notif_o)
+        db.session.commit()
+        notif_c.link = url_for('bookings.detail', bid=bk.id)
+        db.session.commit()
+        flash(f'Booking confirmed! Reference: {ref}', 'success')
+        return redirect(url_for('bookings.detail', bid=bk.id))
+    return render_template('bookings/book_event.html', event=event)
