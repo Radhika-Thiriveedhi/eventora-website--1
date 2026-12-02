@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Contact & Support{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5 justify-content-center">
+    <div class="col-lg-5">
+      <span class="badge bg-warning-subtle text-warning-emphasis mb-2 px-3 py-2">We Are Here For You</span>
+      <h2 class="fw-bold mb-3" style="font-family:var(--font-serif);">Get in Touch with Eventora</h2>
+      <p class="text-muted mb-4">
+        Questions about managing corporate conferences, onboarding your venue or vendor service, or ticket bookings? Reach out to our team.
+      </p>
+
+      <div class="card p-4 mb-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="stat-card-icon amber"><i class="bi bi-envelope"></i></div>
+          <div>
+            <div class="small text-muted">Email Support</div>
+            <div class="fw-bold text-dark">hello@eventora.in</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="stat-card-icon green"><i class="bi bi-telephone"></i></div>
+          <div>
+            <div class="small text-muted">Phone Line</div>
+            <div class="fw-bold text-dark">+91 98765 43210</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-card-icon purple"><i class="bi bi-geo-alt"></i></div>
+          <div>
+            <div class="small text-muted">Headquarters</div>
+            <div class="fw-bold text-dark">Mumbai, Maharashtra, India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card p-4 p-md-5">
+        <h4 class="fw-bold mb-3">Send a Message</h4>
+        <form onsubmit="alert('Thank you! Your inquiry has been received by the Eventora team.'); return false;">
+          <div class="mb-3">
+            <label class="form-label">Your Name</label>
+            <input type="text" class="form-control" placeholder="Aarav Mehta" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" placeholder="aarav@example.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Subject</label>
+            <input type="text" class="form-control" placeholder="Corporate Summit Planning Inquiry" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" rows="4" placeholder="Tell us about your event requirements..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2">Submit Inquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
