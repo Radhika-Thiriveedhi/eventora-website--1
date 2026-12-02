@@ -49,3 +49,17 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_reports_index_and_event_summary(client):
+    client.post('/auth/login', data={'email': 'orgr@test.com', 'password': 'pass123'})
+    res_idx = client.get('/reports/')
+    assert res_idx.status_code == 200
+    assert b'Tech Leadership Forum' in res_idx.data
+
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='tech-leadership-forum').first().id
+
+    res_ev = client.get(f'/reports/event/{eid}')
+    assert res_ev.status_code == 200
+    assert b'Tech Leadership Forum' in res_ev.data
