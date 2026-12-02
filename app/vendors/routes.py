@@ -145,3 +145,22 @@ def earnings():
     completed = VendorBooking.query.filter_by(vendor_id=profile.id, status='completed').all()
     total = sum(b.agreed_price or 0 for b in completed)
     return render_template('vendor/earnings.html', bookings=completed, total=total)
+
+
+@vendors_bp.route('/dashboard')
+@login_required
+@vendor_required
+def dashboard():
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile:
+        flash('Please set up your vendor profile to continue.', 'warning')
+        return redirect(url_for('vendors.my_profile'))
+    pending = VendorBooking.query.filter_by(vendor_id=profile.id, status='pending').count()
+    accepted = VendorBooking.query.filter_by(vendor_id=profile.id, status='accepted').count()
+    completed = VendorBooking.query.filter_by(vendor_id=profile.id, status='completed').count()
+    total_earned = db.session.query(db.func.sum(VendorBooking.agreed_price)).filter_by(
+        vendor_id=profile.id, status='completed').scalar() or 0
+    recent_requests = profile.vendor_bookings.order_by(VendorBooking.created_at.desc()).limit(5).all()
+    return render_template('vendor/dashboard.html', profile=profile, pending=pending,
+                           accepted=accepted, completed=completed, total_earned=total_earned,
+                           recent_requests=recent_requests)
