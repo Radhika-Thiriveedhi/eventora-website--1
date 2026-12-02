@@ -332,4 +332,41 @@ with app.app_context():
         db.session.add(g)
     db.session.commit()
 
+    # 7. BOOKINGS
+    print("Seeding Bookings...")
+    bk1 = Booking(
+        booking_ref=generate_booking_ref(),
+        event_id=ev2.id,
+        customer_id=customer1.id,
+        tickets=2,
+        total_amount=2998.0,
+        status="confirmed",
+        payment_status="paid",
+        notes="Please reserve seats near the presentation screen."
+    )
+
+    bk2 = Booking(
+        booking_ref=generate_booking_ref(),
+        event_id=ev3.id,
+        customer_id=customer2.id,
+        tickets=1,
+        total_amount=799.0,
+        status="confirmed",
+        payment_status="paid",
+        notes="Arriving with outdoor camera."
+    )
+
+    bk3 = Booking(
+        booking_ref=generate_booking_ref(),
+        event_id=ev4.id,
+        customer_id=customer2.id,
+        tickets=1,
+        total_amount=2999.0,
+        status="pending",
+        payment_status="unpaid",
+        notes="Invoice requested."
+    )
+    db.session.add_all([bk1, bk2, bk3])
+    db.session.commit()
+
     db.session.commit()
