@@ -121,3 +121,28 @@ class VenueBooking(db.Model):
     total_amount = db.Column(db.Float)
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ─── Vendor ──────────────────────────────────────────────────────────────────
+
+class VendorProfile(db.Model):
+    __tablename__ = 'vendor_profiles'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    business_name = db.Column(db.String(200), nullable=False)
+    category = db.Column(db.String(60))  # catering|photography|decoration|lighting|music|transport|equipment|other
+    description = db.Column(db.Text)
+    base_price = db.Column(db.Float)
+    price_unit = db.Column(db.String(30), default='per event')
+    portfolio_images = db.Column(db.Text)
+    is_verified = db.Column(db.Boolean, default=False)
+    is_available = db.Column(db.Boolean, default=True)
+    rating = db.Column(db.Float, default=0.0)
+    total_reviews = db.Column(db.Integer, default=0)
+    website = db.Column(db.String(200))
+    location = db.Column(db.String(200))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    vendor_bookings = db.relationship('VendorBooking', backref='vendor_profile', lazy='dynamic')
+    reviews = db.relationship('VendorReview', backref='vendor', lazy='dynamic')
