@@ -1,0 +1,21 @@
+from flask import Blueprint, render_template, redirect, url_for, request
+from flask_login import login_required, current_user
+from app.models import Event, Venue, VendorProfile, Booking, User
+
+public_bp = Blueprint('public', __name__)
+
+
+@public_bp.route('/')
+def home():
+    upcoming_events = Event.query.filter_by(is_public=True, status='planned').order_by(
+        Event.event_date).limit(6).all()
+    venues = Venue.query.filter_by(is_active=True).limit(4).all()
+    vendors = VendorProfile.query.filter_by(is_verified=True).limit(6).all()
+    stats = {
+        'events': Event.query.count(),
+        'venues': Venue.query.count(),
+        'vendors': VendorProfile.query.count(),
+        'users': User.query.count(),
+    }
+    return render_template('landing.html', upcoming_events=upcoming_events,
+                           venues=venues, vendors=vendors, stats=stats)
