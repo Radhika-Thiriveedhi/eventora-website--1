@@ -680,3 +680,47 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
 .breadcrumb-item a { color: var(--slate-500); }
 .breadcrumb-item a:hover { color: var(--brand-amber); }
 .breadcrumb-item.active { color: var(--slate-700); font-weight: 500; }
+
+/* ── Alert / flash ── */
+.alert { border-radius: var(--radius-md); border: none; font-size: .9rem; }
+.alert-success { background: #d1fae5; color: #065f46; }
+.alert-danger  { background: #ffe4e6; color: #9f1239; }
+.alert-warning { background: #fef3c7; color: #92400e; }
+.alert-info    { background: #e0f2fe; color: #075985; }
+
+/* ── Filter bar ── */
+.filter-bar {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.search-input-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-input-wrap i {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--slate-400); pointer-events: none;
+}
+.search-input-wrap .form-control { padding-left: 34px; }
+
+/* ── Progress bars ── */
+.progress { height: 8px; border-radius: 999px; background: var(--slate-100); }
+.progress-bar { border-radius: 999px; }
+.progress-bar-amber { background: var(--brand-amber); }
+.progress-bar-green { background: var(--brand-green); }
+.progress-bar-rose  { background: var(--brand-rose); }
+
+/* ── Category icons ── */
+.cat-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 3.5rem 1.5rem;
+}
+.empty-state-icon { font-size: 3rem; color: var(--slate-300); margin-bottom: 1rem; }
+.empty-state-title { font-weight: 700; color: var(--slate-700); font-size: 1.1rem; }
+.empty-state-sub { color: var(--slate-400); font-size: .87rem; margin-top: .4rem; }
