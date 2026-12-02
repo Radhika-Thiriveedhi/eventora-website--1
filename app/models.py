@@ -43,3 +43,36 @@ class User(UserMixin, db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+
+# ─── Event ───────────────────────────────────────────────────────────────────
+
+class Event(db.Model):
+    __tablename__ = 'events'
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    slug = db.Column(db.String(220), unique=True)
+    description = db.Column(db.Text)
+    category = db.Column(db.String(60))   # wedding|birthday|corporate|concert|fest|launch|other
+    status = db.Column(db.String(30), default='draft')  # draft|planned|ongoing|completed|cancelled
+    event_date = db.Column(db.DateTime, nullable=False)
+    end_date = db.Column(db.DateTime)
+    location = db.Column(db.String(300))
+    expected_attendees = db.Column(db.Integer)
+    cover_image = db.Column(db.String(200))
+    is_public = db.Column(db.Boolean, default=True)
+    ticket_price = db.Column(db.Float, default=0.0)
+    organizer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    venue_id = db.Column(db.Integer, db.ForeignKey('venues.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Relationships
+    bookings = db.relationship('Booking', backref='event', lazy='dynamic')
+    budget = db.relationship('Budget', backref='event', uselist=False)
+    guests = db.relationship('Guest', backref='event', lazy='dynamic')
+    vendor_bookings = db.relationship('VendorBooking', backref='event', lazy='dynamic')
+
+    def __repr__(self):
+        return f'<Event {self.title}>'
