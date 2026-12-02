@@ -71,3 +71,15 @@ def create():
         flash(f'Event "{title}" created successfully!', 'success')
         return redirect(url_for('events.detail', eid=event.id))
     return render_template('organizer/create_event.html', venues=venues)
+
+
+@events_bp.route('/<int:eid>')
+@login_required
+def detail(eid):
+    event = Event.query.get_or_404(eid)
+    bookings = event.bookings.order_by(Booking.created_at.desc()).all()
+    guests = event.guests.all()
+    vendor_bookings = event.vendor_bookings.all()
+    return render_template('organizer/event_detail.html', event=event,
+                           bookings=bookings, guests=guests,
+                           vendor_bookings=vendor_bookings)
