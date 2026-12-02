@@ -415,4 +415,56 @@ with app.app_context():
     )
     db.session.add(vnb1)
 
+    # 10. REVIEWS
+    print("Seeding Vendor Reviews...")
+    vr1 = VendorReview(
+        vendor_id=vp1.id,
+        reviewer_id=customer1.id,
+        event_id=ev1.id,
+        rating=5,
+        comment="Outstanding food quality! The Awadhi biryani and live dessert counters were praised by every single guest."
+    )
+    vr2 = VendorReview(
+        vendor_id=vp2.id,
+        reviewer_id=customer2.id,
+        event_id=ev2.id,
+        rating=5,
+        comment="Extremely punctual, unobtrusive candid shots, and the teaser video delivered within 48 hours!"
+    )
+    db.session.add_all([vr1, vr2])
+
+    # 11. NOTIFICATIONS
+    print("Seeding Notifications...")
+    n1 = Notification(
+        user_id=organizer1.id,
+        title="Service Request Accepted",
+        message="Vikramaditya Catering Co. accepted your catering booking for Royal Maratha Wedding.",
+        type="success",
+        is_read=False
+    )
+    n2 = Notification(
+        user_id=customer1.id,
+        title="Booking Confirmed",
+        message=f"Your booking for Future Tech & AI Global Summit (Ref: {bk1.booking_ref}) has been confirmed.",
+        type="success",
+        is_read=False
+    )
+    n3 = Notification(
+        user_id=admin.id,
+        title="Platform Status Healthy",
+        message="System initial demo data successfully loaded into local SQLite database.",
+        type="info",
+        is_read=False
+    )
+    db.session.add_all([n1, n2, n3])
     db.session.commit()
+
+    print("\n=======================================================")
+    print("DEMO DATA SEEDED SUCCESSFULLY FOR EVENTORA!")
+    print("=======================================================")
+    print("Demo Logins Available:")
+    print("1. Admin:      admin@eventora.com     / admin123")
+    print("2. Organizer:  organizer@eventora.com / test123")
+    print("3. Vendor:     vendor@eventora.com    / test123")
+    print("4. Customer:   customer@eventora.com  / test123")
+    print("=======================================================\n")
