@@ -106,3 +106,18 @@ class Venue(db.Model):
 
     def __repr__(self):
         return f'<Venue {self.name}>'
+
+
+class VenueBooking(db.Model):
+    __tablename__ = 'venue_bookings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    venue_id = db.Column(db.Integer, db.ForeignKey('venues.id'), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'))
+    organizer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    start_date = db.Column(db.DateTime, nullable=False)
+    end_date = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(20), default='pending')  # pending|confirmed|rejected|cancelled
+    total_amount = db.Column(db.Float)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
