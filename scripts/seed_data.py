@@ -170,4 +170,55 @@ with app.app_context():
     db.session.add_all([vp1, vp2, vp3])
     db.session.commit()
 
+    # 3. VENUES
+    print("Seeding Venues...")
+    now = datetime.utcnow()
+    v1 = Venue(
+        name="The Grand Palace Banquet & Lawn",
+        description="An opulent venue featuring a pillarless ballroom of 10,000 sq.ft and an adjacent manicured lawn overlooking palm gardens.",
+        address="Near Palm Beach Road, Vashi",
+        city="Navi Mumbai",
+        state="Maharashtra",
+        capacity=800,
+        price_per_day=120000,
+        facilities="Central AC, Valet Parking (250 cars), 3 Bridal Greenrooms, 100% DG Backup, Integrated PA System",
+        contact_name="Manish Aggarwal",
+        contact_phone="+91 98222 33445",
+        contact_email="reservations@grandpalace.in",
+        managed_by=organizer1.id
+    )
+
+    v2 = Venue(
+        name="Horizon Rooftop Lounge & Convention",
+        description="Modern skyline venue with panoramic glass facades, bespoke acoustic treatment, and modular partition options for summits.",
+        address="14th Floor, Skyline Hub, Lower Parel",
+        city="Mumbai",
+        state="Maharashtra",
+        capacity=350,
+        price_per_day=85000,
+        facilities="High-Speed Fiber Wi-Fi, 4K LED Video Wall, Terrace Open Lounge, Cocktails Barcounter",
+        contact_name="Neha Parekh",
+        contact_phone="+91 98333 77889",
+        contact_email="events@horizonmumbai.com",
+        managed_by=organizer1.id
+    )
+
+    v3 = Venue(
+        name="Serenity Heritage Garden Estate",
+        description="A charming natural sanctuary surrounded by mango groves, ideal for open-air weddings, cocktail evenings, and music recitals.",
+        address="Old Pune Highway, Karjat",
+        city="Karjat",
+        state="Maharashtra",
+        capacity=600,
+        price_per_day=65000,
+        facilities="Bungalow Guest Suites, Open Firepit, Fairy-light Canopy, Outdoor Catering Prep Kitchen",
+        contact_name="Aditya Patil",
+        contact_phone="+91 98444 88990",
+        contact_email="stay@serenitykarjat.in",
+        managed_by=organizer2.id
+    )
+
+    db.session.add_all([v1, v2, v3])
+    db.session.commit()
+
     db.session.commit()
