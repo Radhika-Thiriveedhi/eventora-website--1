@@ -18,10 +18,12 @@ def create_admin():
         user = User.query.filter_by(email=email).first()
         if user:
             user.role = 'admin'
+            user.is_active = True
+            user.is_verified = True
             user.set_password(password)
             print(f"Updated existing user {email} to admin role.")
         else:
-            user = User(name=name, email=email, role='admin', status='active')
+            user = User(name=name, email=email, role='admin', is_active=True, is_verified=True)
             user.set_password(password)
             db.session.add(user)
             print(f"Created new admin account for {email}.")
