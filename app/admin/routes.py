@@ -89,3 +89,19 @@ def verify_vendor(vid):
     db.session.commit()
     flash(f'{vendor.business_name} has been verified.', 'success')
     return redirect(url_for('admin.vendors'))
+
+
+@admin_bp.route('/events')
+@login_required
+@admin_required
+def events():
+    events = Event.query.order_by(Event.created_at.desc()).all()
+    return render_template('admin/events.html', events=events)
+
+
+@admin_bp.route('/bookings')
+@login_required
+@admin_required
+def bookings():
+    bookings = Booking.query.order_by(Booking.created_at.desc()).all()
+    return render_template('admin/bookings.html', bookings=bookings)
