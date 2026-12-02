@@ -69,3 +69,24 @@ EVENTORA/
 ```
 
 ---
+
+## 🚀 Quickstart Guide
+
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Seed Realistic Demo Data
+Run the included seed script to populate users, venues, events, budgets, bookings, and notifications:
+```bash
+python scripts/seed_data.py
+```
+
+### 3. Run the Development Server
+```bash
+python run.py
+```
+Open your browser and navigate to **`http://localhost:5000`**.
+
+---
