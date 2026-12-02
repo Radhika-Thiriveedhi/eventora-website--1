@@ -39,3 +39,15 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_public_events_list(client):
+    res = client.get('/events')
+    assert res.status_code == 200
+    assert b"Sample Summit" in res.data
+
+
+def test_public_event_detail(client):
+    res = client.get('/events/1')
+    assert res.status_code == 200
+    assert b"Sample Summit" in res.data
