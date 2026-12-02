@@ -67,3 +67,37 @@ def book_event(eid):
         flash(f'Booking confirmed! Reference: {ref}', 'success')
         return redirect(url_for('bookings.detail', bid=bk.id))
     return render_template('bookings/book_event.html', event=event)
+
+
+@bookings_bp.route('/<int:bid>')
+@login_required
+def detail(bid):
+    booking = Booking.query.get_or_404(bid)
+    if (booking.customer_id != current_user.id and
+            current_user.role not in ('admin', 'organizer')):
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('bookings.index'))
+    return render_template('bookings/detail.html', booking=booking)
+
+
+@bookings_bp.route('/<int:bid>/confirm', methods=['POST'])
+@login_required
+def confirm(bid):
+    booking = Booking.query.get_or_404(bid)
+    event = Event.query.get(booking.event_id)
+    if current_user.role not in ('admin',) and event.organizer_id != current_user.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('bookings.index'))
+    booking.status = 'confirmed'
+    booking.payment_status = 'paid'
+    notif = Notification(
+        user_id=booking.customer_id,
+        title='Booking Confirmed!',
+        message=f'Great news! Your booking (Ref: {booking.booking_ref}) for "{event.title}" has been confirmed.',
+        type='success',
+        link=url_for('bookings.detail', bid=bid)
+    )
+    db.session.add(notif)
+    db.session.commit()
+    flash('Booking confirmed!', 'success')
+    return redirect(url_for('bookings.index'))
