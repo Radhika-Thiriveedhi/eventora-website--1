@@ -71,3 +71,60 @@ def create():
         flash(f'Event "{title}" created successfully!', 'success')
         return redirect(url_for('events.detail', eid=event.id))
     return render_template('organizer/create_event.html', venues=venues)
+
+
+@events_bp.route('/<int:eid>')
+@login_required
+def detail(eid):
+    event = Event.query.get_or_404(eid)
+    bookings = event.bookings.order_by(Booking.created_at.desc()).all()
+    guests = event.guests.all()
+    vendor_bookings = event.vendor_bookings.all()
+    return render_template('organizer/event_detail.html', event=event,
+                           bookings=bookings, guests=guests,
+                           vendor_bookings=vendor_bookings)
+
+
+@events_bp.route('/<int:eid>/edit', methods=['GET', 'POST'])
+@login_required
+@organizer_required
+def edit(eid):
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('events.index'))
+    venues = Venue.query.filter_by(is_active=True).all()
+    if request.method == 'POST':
+        event.title = request.form.get('title', event.title).strip()
+        event.description = request.form.get('description', event.description)
+        event.category = request.form.get('category', event.category)
+        event.status = request.form.get('status', event.status)
+        event.location = request.form.get('location', event.location)
+        event.expected_attendees = request.form.get('expected_attendees') or event.expected_attendees
+        event.is_public = bool(request.form.get('is_public'))
+        event.ticket_price = float(request.form.get('ticket_price') or event.ticket_price)
+        event.venue_id = request.form.get('venue_id') or None
+        date_str = request.form.get('event_date')
+        if date_str:
+            try:
+                event.event_date = datetime.strptime(date_str, '%Y-%m-%dT%H:%M')
+            except ValueError:
+                pass
+        db.session.commit()
+        flash('Event updated successfully.', 'success')
+        return redirect(url_for('events.detail', eid=event.id))
+    return render_template('organizer/edit_event.html', event=event, venues=venues)
+
+
+@events_bp.route('/<int:eid>/delete', methods=['POST'])
+@login_required
+@organizer_required
+def delete(eid):
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('events.index'))
+    db.session.delete(event)
+    db.session.commit()
+    flash('Event deleted.', 'success')
+    return redirect(url_for('events.index'))
