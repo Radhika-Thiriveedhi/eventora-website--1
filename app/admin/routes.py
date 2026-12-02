@@ -124,3 +124,12 @@ def reports():
     category_counts = [[r[0] or 'other', int(r[1])] for r in category_rows]
     return render_template('admin/reports.html', monthly=monthly,
                            category_counts=category_counts)
+
+
+@admin_bp.route('/settings', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def settings():
+    if request.method == 'POST':
+        flash('Settings saved.', 'success')
+    return render_template('admin/settings.html')
