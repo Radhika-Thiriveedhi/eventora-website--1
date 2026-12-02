@@ -218,3 +218,21 @@ class Expense(db.Model):
     paid = db.Column(db.Boolean, default=False)
     vendor_booking_id = db.Column(db.Integer, db.ForeignKey('vendor_bookings.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ─── Guest ───────────────────────────────────────────────────────────────────
+
+class Guest(db.Model):
+    __tablename__ = 'guests'
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(150))
+    phone = db.Column(db.String(20))
+    invitation_code = db.Column(db.String(20), unique=True)
+    rsvp_status = db.Column(db.String(20), default='pending')  # pending|confirmed|declined
+    checked_in = db.Column(db.Boolean, default=False)
+    checked_in_at = db.Column(db.DateTime)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
