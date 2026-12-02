@@ -1,0 +1,28 @@
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import Budget, Expense, Event
+from app.utils.decorators import organizer_required
+
+budget_bp = Blueprint('budget', __name__)
+
+
+@budget_bp.route('/event/<int:eid>')
+@login_required
+@organizer_required
+def view(eid):
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('events.index'))
+    budget = Budget.query.filter_by(event_id=eid).first()
+    expenses = budget.expenses.all() if budget else []
+    total_estimated = sum(e.estimated_amount or 0 for e in expenses)
+    total_actual = sum(e.actual_amount or 0 for e in expenses)
+    remaining = (budget.total_budget - total_actual) if budget else 0
+    categories = ['venue', 'catering', 'decoration', 'photography',
+                  'lighting', 'music', 'transport', 'other']
+    return render_template('budget/view.html', event=event, budget=budget,
+                           expenses=expenses, total_estimated=total_estimated,
+                           total_actual=total_actual, remaining=remaining,
+                           categories=categories)
