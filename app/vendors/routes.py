@@ -58,3 +58,78 @@ def my_profile():
     categories = ['catering', 'photography', 'decoration', 'lighting',
                   'music', 'transport', 'equipment', 'other']
     return render_template('vendor/profile.html', profile=profile, categories=categories)
+
+
+@vendors_bp.route('/requests')
+@login_required
+@vendor_required
+def requests():
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile:
+        flash('Please complete your vendor profile first.', 'warning')
+        return redirect(url_for('vendors.my_profile'))
+    bookings = profile.vendor_bookings.order_by(VendorBooking.created_at.desc()).all()
+    return render_template('vendor/requests.html', bookings=bookings)
+
+
+@vendors_bp.route('/requests/<int:bid>/respond', methods=['POST'])
+@login_required
+@vendor_required
+def respond_request(bid):
+    booking = VendorBooking.query.get_or_404(bid)
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile or booking.vendor_id != profile.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('vendors.requests'))
+    action = request.form.get('action')
+    if action in ('accepted', 'rejected'):
+        booking.status = action
+        db.session.commit()
+        notif = Notification(
+            user_id=booking.organizer_id,
+            title=f'Vendor {action.title()} Your Request',
+            message=f'{profile.business_name} has {action} your service request for event #{booking.event_id}.',
+            type='success' if action == 'accepted' else 'warning'
+        )
+        db.session.add(notif)
+        db.session.commit()
+        flash(f'Request {action}.', 'success')
+    return redirect(url_for('vendors.requests'))
+
+
+@vendors_bp.route('/book/<int:vid>', methods=['POST'])
+@login_required
+@organizer_required
+def book_vendor(vid):
+    vendor = VendorProfile.query.get_or_404(vid)
+    event_id = request.form.get('event_id')
+    event = Event.query.get_or_404(event_id)
+    if event.organizer_id != current_user.id and current_user.role != 'admin':
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('vendors.detail', vid=vid))
+    existing = VendorBooking.query.filter_by(
+        vendor_id=vid, event_id=event_id
+    ).filter(VendorBooking.status.in_(['pending', 'accepted'])).first()
+    if existing:
+        flash('This vendor is already requested for this event.', 'warning')
+        return redirect(url_for('vendors.detail', vid=vid))
+    vb = VendorBooking(
+        vendor_id=vid,
+        event_id=event_id,
+        organizer_id=current_user.id,
+        service_date=event.event_date,
+        agreed_price=request.form.get('agreed_price') or vendor.base_price,
+        notes=request.form.get('notes')
+    )
+    db.session.add(vb)
+    notif = Notification(
+        user_id=vendor.user_id,
+        title='New Service Request!',
+        message=f'You have a new service request from {current_user.name} for event "{event.title}".',
+        type='info',
+        link=url_for('vendors.requests')
+    )
+    db.session.add(notif)
+    db.session.commit()
+    flash(f'Service request sent to {vendor.business_name}!', 'success')
+    return redirect(url_for('events.detail', eid=event_id))
