@@ -146,3 +146,17 @@ class VendorProfile(db.Model):
 
     vendor_bookings = db.relationship('VendorBooking', backref='vendor_profile', lazy='dynamic')
     reviews = db.relationship('VendorReview', backref='vendor', lazy='dynamic')
+
+
+class VendorBooking(db.Model):
+    __tablename__ = 'vendor_bookings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    vendor_id = db.Column(db.Integer, db.ForeignKey('vendor_profiles.id'), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
+    organizer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    service_date = db.Column(db.DateTime)
+    status = db.Column(db.String(20), default='pending')  # pending|accepted|rejected|completed|cancelled
+    agreed_price = db.Column(db.Float)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
