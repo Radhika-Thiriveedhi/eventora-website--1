@@ -34,6 +34,37 @@ def login():
     return render_template('auth/login.html')
 
 
+@auth_bp.route('/register', methods=['GET', 'POST'])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for('public.dashboard_redirect'))
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        email = request.form.get('email', '').strip().lower()
+        phone = request.form.get('phone', '').strip()
+        role = request.form.get('role', 'customer')
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm_password', '')
+        errors = []
+        if not name or len(name) < 2:
+            errors.append('Name must be at least 2 characters.')
+        if not re.match(r'^[\w.+-]+@[\w-]+\.[a-z]{2,}$', email):
+            errors.append('Enter a valid email address.')
+        if User.query.filter_by(email=email).first():
+            errors.append('This email is already registered.')
+        if len(password) < 6:
+            errors.append('Password must be at least 6 characters.')
+        if password != confirm:
+            errors.append('Passwords do not match.')
+        if role not in ('organizer', 'vendor', 'customer'):
+            role = 'customer'
+        if errors:
+            for e in errors:
+                flash(e, 'danger')
+            return render_template('auth/register.html')
+        return redirect(url_for('auth.login'))
+    return render_template('auth/register.html')
+
 @auth_bp.route('/logout')
 @login_required
 def logout():
