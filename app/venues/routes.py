@@ -103,3 +103,25 @@ def book(vid):
     db.session.commit()
     flash('Venue booking request submitted!', 'success')
     return redirect(url_for('venues.my_bookings'))
+
+
+@venues_bp.route('/my-bookings')
+@login_required
+@organizer_required
+def my_bookings():
+    bookings = VenueBooking.query.filter_by(organizer_id=current_user.id).order_by(
+        VenueBooking.created_at.desc()).all()
+    return render_template('venues/my_bookings.html', bookings=bookings)
+
+
+@venues_bp.route('/bookings/<int:bid>/respond', methods=['POST'])
+@login_required
+@organizer_required
+def respond_booking(bid):
+    booking = VenueBooking.query.get_or_404(bid)
+    action = request.form.get('action')
+    if action in ('confirmed', 'rejected'):
+        booking.status = action
+        db.session.commit()
+        flash(f'Booking {action}.', 'success')
+    return redirect(url_for('venues.my_bookings'))
