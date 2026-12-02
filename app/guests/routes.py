@@ -31,3 +31,26 @@ def list_guests(eid):
     return render_template('guests/list.html', event=event, guests=guests,
                            confirmed=confirmed, declined=declined, pending=pending,
                            q=q, rsvp=rsvp)
+
+
+@guests_bp.route('/event/<int:eid>/add', methods=['POST'])
+@login_required
+@organizer_required
+def add_guest(eid):
+    event = Event.query.get_or_404(eid)
+    name = request.form.get('name', '').strip()
+    if not name:
+        flash('Guest name is required.', 'danger')
+        return redirect(url_for('guests.list_guests', eid=eid))
+    guest = Guest(
+        event_id=eid,
+        name=name,
+        email=request.form.get('email'),
+        phone=request.form.get('phone'),
+        invitation_code=generate_invitation_code(),
+        notes=request.form.get('notes')
+    )
+    db.session.add(guest)
+    db.session.commit()
+    flash(f'Guest "{name}" added.', 'success')
+    return redirect(url_for('guests.list_guests', eid=eid))
