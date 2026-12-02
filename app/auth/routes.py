@@ -32,3 +32,11 @@ def login():
         else:
             flash('Invalid email or password. Please try again.', 'danger')
     return render_template('auth/login.html')
+
+
+@auth_bp.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('public.home'))
