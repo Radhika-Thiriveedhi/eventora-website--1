@@ -32,3 +32,33 @@ def dashboard():
         pending_vendors=pending_vendors, recent_bookings=recent_bookings,
         recent_users=recent_users, upcoming_events=upcoming_events,
         revenue=revenue)
+
+
+@admin_bp.route('/users')
+@login_required
+@admin_required
+def users():
+    role = request.args.get('role', '')
+    q = request.args.get('q', '')
+    query = User.query
+    if role:
+        query = query.filter_by(role=role)
+    if q:
+        query = query.filter(User.name.ilike(f'%{q}%') | User.email.ilike(f'%{q}%'))
+    users = query.order_by(User.created_at.desc()).all()
+    return render_template('admin/users.html', users=users, role=role, q=q)
+
+
+@admin_bp.route('/users/<int:uid>/toggle')
+@login_required
+@admin_required
+def toggle_user(uid):
+    user = User.query.get_or_404(uid)
+    if user.role == 'admin':
+        flash("Cannot deactivate admin accounts.", 'warning')
+    else:
+        user.is_active = not user.is_active
+        db.session.commit()
+        status = 'activated' if user.is_active else 'deactivated'
+        flash(f'User {user.name} has been {status}.', 'success')
+    return redirect(url_for('admin.users'))
