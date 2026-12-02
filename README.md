@@ -19,3 +19,53 @@ Eventora is not a simple ticketing site; it is a **business operating system** f
 - **No External APIs Required**: Runs entirely on local Python, SQLite, Flask blueprints, and standard frontend assets without requiring 3rd-party SaaS keys or paid gateways.
 
 ---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Backend** | Python 3, Flask (Application Factory & Blueprints), Flask-Login, Werkzeug |
+| **ORM & Database** | SQLite, SQLAlchemy, Flask-SQLAlchemy |
+| **Frontend** | HTML5, CSS3 (Custom Design Tokens), JavaScript (ES6+), Bootstrap 5, Bootstrap Icons |
+| **Visualizations & Charts** | Chart.js 4 (Live data-driven monthly revenue & category distributions) |
+| **Calendar Integration** | FullCalendar.js for interactive scheduling views |
+
+---
+
+## 📁 Project Structure
+
+```text
+EVENTORA/
+├── app/
+│   ├── __init__.py           # Flask Application Factory & error handling
+│   ├── extensions.py         # SQLAlchemy & LoginManager instances
+│   ├── models.py             # User, Event, Venue, Vendor, Booking, Budget, Guest, Notification models
+│   ├── auth/                 # Authentication blueprint & routes
+│   ├── admin/                # Admin platform monitoring & vendor verification
+│   ├── events/               # Event planning, creation & calendar
+│   ├── venues/               # Venue catalogue & conflict-checked booking
+│   ├── vendors/              # Marketplace & vendor proposal management
+│   ├── bookings/             # Ticket checkout, confirmation & receipts
+│   ├── budget/               # Line-item expense & budget variance tracker
+│   ├── guests/               # RSVP & invitation roster with CSV import/export
+│   ├── notifications/        # In-app reactive notification system
+│   ├── reports/              # Visual business intelligence & audits
+│   ├── public/               # Public storefront & landing pages
+│   ├── utils/                # Role decorators, slug generator & currency helpers
+│   └── templates/            # Jinja2 templates for all user journeys
+├── static/
+│   ├── css/                  # Custom design system (style.css, dashboard.css)
+│   └── js/                   # Interactive scripts (main.js, charts.js, events.js)
+├── instance/
+│   └── eventora.db           # SQLite database
+├── scripts/
+│   ├── seed_data.py          # Seeds complete demo data
+│   └── create_admin.py       # CLI admin account creation utility
+├── tests/                    # Pytest validation suite
+├── config.py                 # Environment configurations
+├── requirements.txt          # Python dependencies
+├── run.py                    # Application launch entry point
+└── README.md
+```
+
+---
