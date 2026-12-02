@@ -240,4 +240,28 @@
 </section>
 {% endif %}
 
+<!-- ── STATS ── -->
+<section class="stats-strip">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-lg-3 stat-item">
+        <div class="stat-num">{{ stats.events }}<span class="stat-unit">+</span></div>
+        <div class="stat-label">Events Organized</div>
+      </div>
+      <div class="col-6 col-lg-3 stat-item">
+        <div class="stat-num">{{ stats.vendors }}<span class="stat-unit">+</span></div>
+        <div class="stat-label">Verified Vendors</div>
+      </div>
+      <div class="col-6 col-lg-3 stat-item">
+        <div class="stat-num">{{ stats.venues }}<span class="stat-unit">+</span></div>
+        <div class="stat-label">Premium Venues</div>
+      </div>
+      <div class="col-6 col-lg-3 stat-item">
+        <div class="stat-num">{{ stats.users }}<span class="stat-unit">+</span></div>
+        <div class="stat-label">Happy Users</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 {% endblock %}
