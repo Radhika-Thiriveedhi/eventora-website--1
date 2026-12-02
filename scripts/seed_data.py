@@ -290,4 +290,46 @@ with app.app_context():
     db.session.add_all([ev1, ev2, ev3, ev4])
     db.session.commit()
 
+    # 5. BUDGETS & EXPENSES
+    print("Seeding Budgets and Expenses...")
+    b1 = Budget(event_id=ev1.id, total_budget=350000, notes="Wedding committee approved budget ceiling.")
+    b2 = Budget(event_id=ev2.id, total_budget=200000, notes="Sponsorships and ticket revenue projected.")
+    db.session.add_all([b1, b2])
+    db.session.commit()
+
+    e1_1 = Expense(budget_id=b1.id, category="venue", description="The Grand Palace Advance Rental", estimated_amount=120000, actual_amount=120000, paid=True)
+    e1_2 = Expense(budget_id=b1.id, category="catering", description="Vikramaditya Catering for 450 plates", estimated_amount=110000, actual_amount=105000, paid=True)
+    e1_3 = Expense(budget_id=b1.id, category="photography", description="Lumiere 2-day wedding album & teaser", estimated_amount=50000, actual_amount=48000, paid=False)
+    e1_4 = Expense(budget_id=b1.id, category="decoration", description="Floral mandap & entrance toran", estimated_amount=40000, actual_amount=42000, paid=False)
+
+    e2_1 = Expense(budget_id=b2.id, category="venue", description="Horizon Convention Hall Booking", estimated_amount=85000, actual_amount=85000, paid=True)
+    e2_2 = Expense(budget_id=b2.id, category="lighting", description="Aura Sound & stage LED display wall", estimated_amount=50000, actual_amount=48000, paid=True)
+    e2_3 = Expense(budget_id=b2.id, category="catering", description="High-tea and buffet lunch boxes", estimated_amount=45000, actual_amount=42000, paid=True)
+
+    db.session.add_all([e1_1, e1_2, e1_3, e1_4, e2_1, e2_2, e2_3])
+    db.session.commit()
+
+    # 6. GUESTS
+    print("Seeding Guests...")
+    guests_data = [
+        ("Sunil Joshi", "sunil.joshi@example.com", "+91 98111 11001", "confirmed", False),
+        ("Meera Sen", "meera.sen@example.com", "+91 98111 11002", "confirmed", True),
+        ("Anand Rao", "anand.rao@example.com", "+91 98111 11003", "pending", False),
+        ("Kavita Nair", "kavita.nair@example.com", "+91 98111 11004", "declined", False),
+        ("Rajesh Verma", "rajesh.v@example.com", "+91 98111 11005", "confirmed", True),
+    ]
+    for name, email, phone, rsvp, checked in guests_data:
+        g = Guest(
+            event_id=ev1.id,
+            name=name,
+            email=email,
+            phone=phone,
+            invitation_code=generate_invitation_code(),
+            rsvp_status=rsvp,
+            checked_in=checked,
+            checked_in_at=datetime.utcnow() if checked else None
+        )
+        db.session.add(g)
+    db.session.commit()
+
     db.session.commit()
