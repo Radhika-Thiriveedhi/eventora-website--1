@@ -369,4 +369,50 @@ with app.app_context():
     db.session.add_all([bk1, bk2, bk3])
     db.session.commit()
 
+    # 8. VENDOR BOOKINGS
+    print("Seeding Vendor Bookings...")
+    vb1 = VendorBooking(
+        vendor_id=vp1.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        service_date=ev1.event_date,
+        status="accepted",
+        agreed_price=105000,
+        notes="Royal banquet menu for 450 guests confirmed."
+    )
+    vb2 = VendorBooking(
+        vendor_id=vp2.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        service_date=ev1.event_date,
+        status="accepted",
+        agreed_price=48000,
+        notes="Traditional & drone coverage across sangeet and wedding ritual."
+    )
+    vb3 = VendorBooking(
+        vendor_id=vp3.id,
+        event_id=ev2.id,
+        organizer_id=organizer1.id,
+        service_date=ev2.event_date,
+        status="accepted",
+        agreed_price=48000,
+        notes="Keynote audio podium, lapels, and video wall synchronization."
+    )
+    db.session.add_all([vb1, vb2, vb3])
+    db.session.commit()
+
+    # 9. VENUE BOOKINGS
+    print("Seeding Venue Bookings...")
+    vnb1 = VenueBooking(
+        venue_id=v1.id,
+        event_id=ev1.id,
+        organizer_id=organizer1.id,
+        start_date=ev1.event_date,
+        end_date=ev1.event_date + timedelta(days=1),
+        status="confirmed",
+        total_amount=120000,
+        notes="Full complex reservation with parking and greenrooms."
+    )
+    db.session.add(vnb1)
+
     db.session.commit()
