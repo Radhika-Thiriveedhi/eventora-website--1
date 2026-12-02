@@ -42,3 +42,22 @@ def events():
         query = query.filter(Event.title.ilike(f'%{q}%'))
     evts = query.order_by(Event.event_date).all()
     return render_template('events/list.html', events=evts, category=category, q=q)
+
+
+@public_bp.route('/events/<int:eid>')
+def event_detail(eid):
+    event = Event.query.get_or_404(eid)
+    return render_template('events/detail.html', event=event)
+
+
+@public_bp.route('/dashboard')
+@login_required
+def dashboard_redirect():
+    role_routes = {
+        'admin': 'admin.dashboard',
+        'organizer': 'public.organizer_home',
+        'vendor': 'vendors.dashboard',
+        'customer': 'public.customer_home',
+    }
+    target = role_routes.get(current_user.role, 'public.home')
+    return redirect(url_for(target))
