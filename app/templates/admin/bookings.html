@@ -1,0 +1,64 @@
+{% extends "dashboard_base.html" %}
+{% block title %}All Bookings — Admin{% endblock %}
+{% block page_title %}Global Bookings{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section-label">Overview</div>
+<a href="{{ url_for('admin.dashboard') }}" class="sidebar-link"><i class="bi bi-grid nav-icon"></i> Dashboard</a>
+<div class="sidebar-section-label">Users & Platform</div>
+<a href="{{ url_for('admin.users') }}" class="sidebar-link"><i class="bi bi-people nav-icon"></i> All Users</a>
+<a href="{{ url_for('admin.vendors') }}" class="sidebar-link"><i class="bi bi-shop nav-icon"></i> Vendor Verification</a>
+<div class="sidebar-section-label">Events & Bookings</div>
+<a href="{{ url_for('admin.events') }}" class="sidebar-link"><i class="bi bi-calendar-event nav-icon"></i> All Events</a>
+<a href="{{ url_for('admin.bookings') }}" class="sidebar-link active"><i class="bi bi-ticket nav-icon"></i> All Bookings</a>
+<div class="sidebar-section-label">Reports</div>
+<a href="{{ url_for('admin.reports') }}" class="sidebar-link"><i class="bi bi-graph-up nav-icon"></i> Reports</a>
+<a href="{{ url_for('admin.settings') }}" class="sidebar-link"><i class="bi bi-gear nav-icon"></i> Settings</a>
+<a href="{{ url_for('public.home') }}" class="sidebar-link"><i class="bi bi-house nav-icon"></i> Public Site</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-header-title">Global Platform Bookings ({{ bookings|length }})</div>
+    <div class="page-header-sub">Audit ticket reservations, payment statuses, and booking volumes across all events.</div>
+  </div>
+</div>
+
+<div class="table-wrapper">
+  {% if bookings %}
+  <table class="table mb-0">
+    <thead>
+      <tr>
+        <th>Reference</th>
+        <th>Customer</th>
+        <th>Event</th>
+        <th>Tickets</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td><span class="font-monospace fw-bold text-amber">{{ b.booking_ref }}</span></td>
+        <td>{{ b.customer.name if b.customer else 'Guest' }}</td>
+        <td>{{ b.event.title if b.event else 'Event #' ~ b.event_id }}</td>
+        <td>{{ b.tickets }}</td>
+        <td><strong>₹{{ '{:,.0f}'.format(b.total_amount or 0) }}</strong></td>
+        <td><span class="status-badge status-{{ b.status }}">{{ b.status|title }}</span></td>
+        <td style="font-size:.82rem;color:var(--slate-500);">{{ b.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon"><i class="bi bi-ticket"></i></div>
+    <div class="empty-state-title">No bookings recorded yet</div>
+    <div class="empty-state-sub">Customer ticket reservations will appear here automatically.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
