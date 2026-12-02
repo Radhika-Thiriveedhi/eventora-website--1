@@ -47,3 +47,13 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_budget_calculation(client):
+    with client.application.app_context():
+        b = Budget.query.first()
+        expenses = b.expenses.all()
+        spent = sum(e.actual_amount for e in expenses)
+        remaining = b.total_budget - spent
+        assert spent == 40000.0
+        assert remaining == 60000.0
