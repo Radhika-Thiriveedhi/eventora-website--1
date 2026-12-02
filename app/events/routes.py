@@ -150,3 +150,13 @@ def calendar():
         })
     import json
     return render_template('organizer/calendar.html', events_json=json.dumps(events_data))
+
+
+def _status_color(status):
+    return {
+        'draft': '#94a3b8',
+        'planned': '#f59e0b',
+        'ongoing': '#10b981',
+        'completed': '#6366f1',
+        'cancelled': '#ef4444'
+    }.get(status, '#94a3b8')
