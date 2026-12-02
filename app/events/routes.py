@@ -128,3 +128,35 @@ def delete(eid):
     db.session.commit()
     flash('Event deleted.', 'success')
     return redirect(url_for('events.index'))
+
+
+@events_bp.route('/calendar')
+@login_required
+@organizer_required
+def calendar():
+    if current_user.role == 'admin':
+        evts = Event.query.all()
+    else:
+        evts = Event.query.filter_by(organizer_id=current_user.id).all()
+    events_data = []
+    for e in evts:
+        events_data.append({
+            'id': e.id,
+            'title': e.title,
+            'start': e.event_date.isoformat(),
+            'end': e.end_date.isoformat() if e.end_date else e.event_date.isoformat(),
+            'color': _status_color(e.status),
+            'url': url_for('events.detail', eid=e.id)
+        })
+    import json
+    return render_template('organizer/calendar.html', events_json=json.dumps(events_data))
+
+
+def _status_color(status):
+    return {
+        'draft': '#94a3b8',
+        'planned': '#f59e0b',
+        'ongoing': '#10b981',
+        'completed': '#6366f1',
+        'cancelled': '#ef4444'
+    }.get(status, '#94a3b8')
