@@ -62,3 +62,46 @@ def toggle_user(uid):
         status = 'activated' if user.is_active else 'deactivated'
         flash(f'User {user.name} has been {status}.', 'success')
     return redirect(url_for('admin.users'))
+
+
+@admin_bp.route('/vendors')
+@login_required
+@admin_required
+def vendors():
+    vendors = VendorProfile.query.order_by(VendorProfile.created_at.desc()).all()
+    return render_template('admin/vendors.html', vendors=vendors)
+
+
+@admin_bp.route('/vendors/<int:vid>/verify')
+@login_required
+@admin_required
+def verify_vendor(vid):
+    vendor = VendorProfile.query.get_or_404(vid)
+    vendor.is_verified = True
+    notif = Notification(
+        user_id=vendor.user_id,
+        title='Vendor Profile Verified!',
+        message='Congratulations! Your vendor profile has been verified by our admin team.',
+        type='success',
+        link=url_for('vendors.my_profile')
+    )
+    db.session.add(notif)
+    db.session.commit()
+    flash(f'{vendor.business_name} has been verified.', 'success')
+    return redirect(url_for('admin.vendors'))
+
+
+@admin_bp.route('/events')
+@login_required
+@admin_required
+def events():
+    events = Event.query.order_by(Event.created_at.desc()).all()
+    return render_template('admin/events.html', events=events)
+
+
+@admin_bp.route('/bookings')
+@login_required
+@admin_required
+def bookings():
+    bookings = Booking.query.order_by(Booking.created_at.desc()).all()
+    return render_template('admin/bookings.html', bookings=bookings)
