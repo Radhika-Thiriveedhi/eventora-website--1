@@ -11,7 +11,7 @@ from app.models import User
 def create_admin():
     app = create_app('development')
     with app.app_context():
-        email = input("Admin email (default: admin@tripmate.com): ").strip() or "admin@tripmate.com"
+        email = input("Admin email (default: admin@eventora.com): ").strip() or "admin@eventora.com"
         password = input("Admin password (default: admin123): ").strip() or "admin123"
         name = input("Admin full name (default: Lead Administrator): ").strip() or "Lead Administrator"
 
