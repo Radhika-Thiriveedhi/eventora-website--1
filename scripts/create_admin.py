@@ -11,17 +11,19 @@ from app.models import User
 def create_admin():
     app = create_app('development')
     with app.app_context():
-        email = input("Admin email (default: admin@tripmate.com): ").strip() or "admin@tripmate.com"
+        email = input("Admin email (default: admin@eventora.com): ").strip() or "admin@eventora.com"
         password = input("Admin password (default: admin123): ").strip() or "admin123"
         name = input("Admin full name (default: Lead Administrator): ").strip() or "Lead Administrator"
 
         user = User.query.filter_by(email=email).first()
         if user:
             user.role = 'admin'
+            user.is_active = True
+            user.is_verified = True
             user.set_password(password)
             print(f"Updated existing user {email} to admin role.")
         else:
-            user = User(name=name, email=email, role='admin', status='active')
+            user = User(name=name, email=email, role='admin', is_active=True, is_verified=True)
             user.set_password(password)
             db.session.add(user)
             print(f"Created new admin account for {email}.")
