@@ -62,3 +62,66 @@ def create():
         flash(f'Venue "{name}" added successfully!', 'success')
         return redirect(url_for('venues.detail', vid=venue.id))
     return render_template('venues/create.html')
+
+
+@venues_bp.route('/<int:vid>/book', methods=['POST'])
+@login_required
+@organizer_required
+def book(vid):
+    venue = Venue.query.get_or_404(vid)
+    start_str = request.form.get('start_date')
+    end_str = request.form.get('end_date')
+    event_id = request.form.get('event_id') or None
+    try:
+        start = datetime.strptime(start_str, '%Y-%m-%d')
+        end = datetime.strptime(end_str, '%Y-%m-%d')
+    except (ValueError, TypeError):
+        flash('Invalid dates provided.', 'danger')
+        return redirect(url_for('venues.detail', vid=vid))
+    # Conflict check
+    conflict = VenueBooking.query.filter(
+        VenueBooking.venue_id == vid,
+        VenueBooking.status == 'confirmed',
+        VenueBooking.start_date < end,
+        VenueBooking.end_date > start
+    ).first()
+    if conflict:
+        flash('Venue is already booked for those dates. Please choose different dates.', 'danger')
+        return redirect(url_for('venues.detail', vid=vid))
+    days = (end - start).days or 1
+    total = venue.price_per_day * days if venue.price_per_day else 0
+    vb = VenueBooking(
+        venue_id=vid,
+        event_id=event_id,
+        organizer_id=current_user.id,
+        start_date=start,
+        end_date=end,
+        total_amount=total,
+        notes=request.form.get('notes')
+    )
+    db.session.add(vb)
+    db.session.commit()
+    flash('Venue booking request submitted!', 'success')
+    return redirect(url_for('venues.my_bookings'))
+
+
+@venues_bp.route('/my-bookings')
+@login_required
+@organizer_required
+def my_bookings():
+    bookings = VenueBooking.query.filter_by(organizer_id=current_user.id).order_by(
+        VenueBooking.created_at.desc()).all()
+    return render_template('venues/my_bookings.html', bookings=bookings)
+
+
+@venues_bp.route('/bookings/<int:bid>/respond', methods=['POST'])
+@login_required
+@organizer_required
+def respond_booking(bid):
+    booking = VenueBooking.query.get_or_404(bid)
+    action = request.form.get('action')
+    if action in ('confirmed', 'rejected'):
+        booking.status = action
+        db.session.commit()
+        flash(f'Booking {action}.', 'success')
+    return redirect(url_for('venues.my_bookings'))
