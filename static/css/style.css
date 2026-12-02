@@ -408,3 +408,31 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
   letter-spacing: .03em;
   text-transform: capitalize;
 }
+
+/* ── Stats strip ── */
+.stats-strip { background: var(--slate-900); padding: 3rem 0; }
+.stat-item { text-align: center; }
+.stat-num {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--brand-amber-l);
+  line-height: 1;
+}
+.stat-unit { font-size: 1.3rem; color: var(--brand-amber-l); }
+.stat-label { color: rgba(255,255,255,.5); font-size: .82rem; text-transform: uppercase; letter-spacing: .07em; margin-top: .4rem; }
+
+/* ── CTA section ── */
+.cta-section {
+  background: linear-gradient(135deg, var(--brand-amber-d), var(--brand-amber));
+  padding: 4.5rem 0;
+  text-align: center;
+}
+.cta-section h2 { color: #fff; font-family: var(--font-serif); font-size: 2rem; }
+.cta-section p { color: rgba(255,255,255,.8); }
+.cta-section .btn-light {
+  background: #fff;
+  color: var(--brand-amber-d);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  padding: .7rem 2rem;
+}
