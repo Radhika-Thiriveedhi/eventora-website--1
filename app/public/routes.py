@@ -19,3 +19,13 @@ def home():
     }
     return render_template('landing.html', upcoming_events=upcoming_events,
                            venues=venues, vendors=vendors, stats=stats)
+
+
+@public_bp.route('/about')
+def about():
+    return render_template('about.html')
+
+
+@public_bp.route('/contact')
+def contact():
+    return render_template('contact.html')
