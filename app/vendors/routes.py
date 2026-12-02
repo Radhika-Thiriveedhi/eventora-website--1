@@ -32,3 +32,29 @@ def detail(vid):
     vendor = VendorProfile.query.get_or_404(vid)
     reviews = vendor.reviews.order_by(VendorReview.created_at.desc()).all()
     return render_template('vendors/detail.html', vendor=vendor, reviews=reviews)
+
+
+@vendors_bp.route('/my-profile', methods=['GET', 'POST'])
+@login_required
+@vendor_required
+def my_profile():
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if request.method == 'POST':
+        if not profile:
+            profile = VendorProfile(user_id=current_user.id,
+                                     business_name=request.form.get('business_name', ''))
+            db.session.add(profile)
+        profile.business_name = request.form.get('business_name', '').strip()
+        profile.category = request.form.get('category', 'other')
+        profile.description = request.form.get('description')
+        profile.base_price = float(request.form.get('base_price') or 0)
+        profile.price_unit = request.form.get('price_unit', 'per event')
+        profile.location = request.form.get('location')
+        profile.website = request.form.get('website')
+        profile.is_available = bool(request.form.get('is_available'))
+        db.session.commit()
+        flash('Vendor profile updated!', 'success')
+        return redirect(url_for('vendors.my_profile'))
+    categories = ['catering', 'photography', 'decoration', 'lighting',
+                  'music', 'transport', 'equipment', 'other']
+    return render_template('vendor/profile.html', profile=profile, categories=categories)
