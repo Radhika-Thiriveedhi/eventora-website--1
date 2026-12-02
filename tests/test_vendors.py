@@ -36,3 +36,9 @@ def client():
             db.session.commit()
             yield client
             db.drop_all()
+
+
+def test_vendors_list(client):
+    res = client.get('/vendors/')
+    assert res.status_code == 200
+    assert b"Anand Gourmet" in res.data
