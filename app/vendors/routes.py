@@ -58,3 +58,40 @@ def my_profile():
     categories = ['catering', 'photography', 'decoration', 'lighting',
                   'music', 'transport', 'equipment', 'other']
     return render_template('vendor/profile.html', profile=profile, categories=categories)
+
+
+@vendors_bp.route('/requests')
+@login_required
+@vendor_required
+def requests():
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile:
+        flash('Please complete your vendor profile first.', 'warning')
+        return redirect(url_for('vendors.my_profile'))
+    bookings = profile.vendor_bookings.order_by(VendorBooking.created_at.desc()).all()
+    return render_template('vendor/requests.html', bookings=bookings)
+
+
+@vendors_bp.route('/requests/<int:bid>/respond', methods=['POST'])
+@login_required
+@vendor_required
+def respond_request(bid):
+    booking = VendorBooking.query.get_or_404(bid)
+    profile = VendorProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile or booking.vendor_id != profile.id:
+        flash('Not authorised.', 'danger')
+        return redirect(url_for('vendors.requests'))
+    action = request.form.get('action')
+    if action in ('accepted', 'rejected'):
+        booking.status = action
+        db.session.commit()
+        notif = Notification(
+            user_id=booking.organizer_id,
+            title=f'Vendor {action.title()} Your Request',
+            message=f'{profile.business_name} has {action} your service request for event #{booking.event_id}.',
+            type='success' if action == 'accepted' else 'warning'
+        )
+        db.session.add(notif)
+        db.session.commit()
+        flash(f'Request {action}.', 'success')
+    return redirect(url_for('vendors.requests'))
