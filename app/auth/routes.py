@@ -62,8 +62,22 @@ def register():
             for e in errors:
                 flash(e, 'danger')
             return render_template('auth/register.html')
+        user = User(name=name, email=email, phone=phone, role=role)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        notif = Notification(
+            user_id=user.id,
+            title='Welcome to Eventora!',
+            message=f'Hi {name}, your account has been created successfully. Start exploring events!',
+            type='success'
+        )
+        db.session.add(notif)
+        db.session.commit()
+        flash('Account created! Please log in.', 'success')
         return redirect(url_for('auth.login'))
     return render_template('auth/register.html')
+
 
 @auth_bp.route('/logout')
 @login_required
