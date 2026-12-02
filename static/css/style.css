@@ -356,3 +356,55 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
   font-weight: 700;
   font-size: .95rem;
 }
+
+/* ── Venue Cards ── */
+.venue-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--slate-200);
+  background: #fff;
+  transition: transform .2s, box-shadow .2s;
+}
+.venue-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.venue-img {
+  height: 185px;
+  background: linear-gradient(135deg, #1e293b, #0f3460);
+  overflow: hidden;
+}
+.venue-img img { width: 100%; height: 100%; object-fit: cover; }
+.venue-cap-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--slate-100);
+  color: var(--slate-700);
+  font-size: .78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* ── Vendor Cards ── */
+.vendor-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  background: #fff;
+  padding: 1.4rem;
+  transition: transform .2s, box-shadow .2s;
+}
+.vendor-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.vendor-avatar {
+  width: 56px; height: 56px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-amber), var(--brand-green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.rating-stars { color: #f59e0b; font-size: .85rem; }
+.vendor-cat-tag {
+  background: var(--warm-100);
+  color: var(--brand-amber-d);
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: .03em;
+  text-transform: capitalize;
+}
