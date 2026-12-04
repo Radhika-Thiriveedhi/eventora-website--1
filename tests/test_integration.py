@@ -73,3 +73,43 @@ def test_end_to_end_event_ecosystem_lifecycle():
         finally:
             db.session.remove()
             db.drop_all()
+
+
+def test_end_to_end_venue_overlap_blocks_double_booking():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        try:
+            org = User(name='VenOrg', email='venorg@test.com', role='organizer', is_active=True)
+            org.set_password('pass123')
+            db.session.add(org)
+            db.session.commit()
+
+            venue = Venue(name='Heritage Courtyard', city='Jaipur', capacity=300, price_per_day=30000.0)
+            db.session.add(venue)
+            db.session.commit()
+
+            from app.models import VenueBooking
+            confirmed = VenueBooking(
+                venue_id=venue.id,
+                organizer_id=org.id,
+                start_date=datetime.utcnow() + timedelta(days=5),
+                end_date=datetime.utcnow() + timedelta(days=7),
+                status='confirmed',
+                total_amount=60000.0,
+            )
+            db.session.add(confirmed)
+            db.session.commit()
+
+            client = app.test_client()
+            client.post('/auth/login', data={'email': 'venorg@test.com', 'password': 'pass123'})
+            overlap_start = (datetime.utcnow() + timedelta(days=6)).strftime('%Y-%m-%d')
+            overlap_end = (datetime.utcnow() + timedelta(days=8)).strftime('%Y-%m-%d')
+            res = client.post(f'/venues/{venue.id}/book', data={
+                'start_date': overlap_start,
+                'end_date': overlap_end,
+            }, follow_redirects=True)
+            assert b'already booked for those dates' in res.data
+        finally:
+            db.session.remove()
+            db.drop_all()
