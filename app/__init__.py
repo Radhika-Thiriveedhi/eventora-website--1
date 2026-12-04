@@ -47,15 +47,28 @@ def create_app(config_name='default'):
     with app.app_context():
         db.create_all()
 
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        return response
+
     # Custom error pages
     @app.errorhandler(404)
     def not_found(e):
         from flask import render_template
         return render_template('404.html'), 404
 
+    @app.errorhandler(403)
+    def forbidden_error(e):
+        from flask import render_template
+        return render_template('403.html'), 403
+
     @app.errorhandler(500)
     def server_error(e):
         from flask import render_template
+        db.session.rollback()
         return render_template('500.html'), 500
 
     return app
