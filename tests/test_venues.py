@@ -45,3 +45,14 @@ def test_venues_api_list_and_city_filter(client):
     res_city = client.get('/venues/api/list?city=Udaipur')
     names = [item['name'] for item in res_city.get_json()]
     assert names == ['Lakefront Lawn']
+
+
+def test_venues_search_query_and_city_filter(client):
+    with client.application.app_context():
+        db.session.add(Venue(name="Royal Courtyard", city="Jaipur", capacity=400, price_per_day=65000))
+        db.session.commit()
+
+    res = client.get('/venues/?city=Jaipur')
+    assert res.status_code == 200
+    assert b'Royal Courtyard' in res.data
+    assert b'Emerald Banquet' not in res.data

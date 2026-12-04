@@ -52,3 +52,12 @@ def test_vendors_api_list_and_category_filter(client):
     assert data[0]['business_name'] == 'Anand Gourmet'
 
     assert client.get('/vendors/api/list?category=music').get_json() == []
+
+
+def test_vendors_search_query_and_category_filter(client):
+    res = client.get('/vendors/?q=Anand&category=catering')
+    assert res.status_code == 200
+    assert b'Anand Gourmet' in res.data
+
+    res_empty = client.get('/vendors/?category=photography')
+    assert b'Anand Gourmet' not in res_empty.data
