@@ -785,3 +785,21 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.25; }
   .page-content { padding: 1rem; }
   .hero-stats { gap: 1.2rem; }
 }
+
+/* ── Accessibility Focus Ring ── */
+.btn:focus-visible,
+.sidebar-link:focus-visible,
+.form-control:focus-visible {
+  outline: 2px solid var(--brand-amber);
+  outline-offset: 2px;
+}
+
+/* ── Print Layout for Reports & Receipts ── */
+@media print {
+  .sidebar, .sidebar-toggle, .sidebar-overlay, .btn {
+    display: none !important;
+  }
+  .main-content {
+    margin-left: 0 !important;
+  }
+}
