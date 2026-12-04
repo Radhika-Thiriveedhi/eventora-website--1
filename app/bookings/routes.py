@@ -11,6 +11,7 @@ bookings_bp = Blueprint('bookings', __name__)
 @bookings_bp.route('/')
 @login_required
 def index():
+    """List bookings filtered by current user's role."""
     if current_user.role == 'customer':
         bks = Booking.query.filter_by(customer_id=current_user.id).order_by(
             Booking.created_at.desc()).all()

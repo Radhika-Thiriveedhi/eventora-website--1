@@ -17,6 +17,7 @@ def list_notifications():
 @notifications_bp.route('/count')
 @login_required
 def unread_count():
+    """Return unread notification counter JSON for signed-in user."""
     count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
     return jsonify({'count': count})
 
@@ -36,6 +37,7 @@ def mark_read(notif_id):
 @notifications_bp.route('/mark-all-read', methods=['POST'])
 @login_required
 def mark_all_read():
+    """Mark every unread notification as read for the active user."""
     Notification.query.filter_by(user_id=current_user.id, is_read=False).update({Notification.is_read: True})
     db.session.commit()
     flash('All notifications marked as read.', 'info')
