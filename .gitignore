@@ -3,7 +3,9 @@ __pycache__/
 *.pyo
 *.pyd
 .env
+.env.local
 instance/*.db
+instance/*.db-journal
 instance/*.sqlite
 .pytest_cache/
 .coverage
@@ -11,5 +13,9 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+*.log
+outputs/
+static/uploads/*
+!static/uploads/.gitkeep
 .vscode/
 .idea/
