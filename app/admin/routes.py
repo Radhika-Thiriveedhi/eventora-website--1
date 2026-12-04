@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import (User, Event, Venue, VendorProfile, Booking, VendorBooking,
@@ -133,3 +133,21 @@ def settings():
     if request.method == 'POST':
         flash('Settings saved.', 'success')
     return render_template('admin/settings.html')
+
+
+@admin_bp.route('/api/summary')
+@login_required
+@admin_required
+def api_summary():
+    """Return platform-wide KPI counts and paid revenue totals as JSON."""
+    revenue = db.session.query(db.func.sum(Booking.total_amount)).filter(
+        Booking.payment_status == 'paid'
+    ).scalar() or 0
+    return jsonify({
+        'total_users': User.query.count(),
+        'total_events': Event.query.count(),
+        'total_bookings': Booking.query.count(),
+        'total_vendors': VendorProfile.query.count(),
+        'pending_vendors': VendorProfile.query.filter_by(is_verified=False).count(),
+        'revenue': float(revenue),
+    })

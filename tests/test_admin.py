@@ -57,3 +57,18 @@ def test_admin_verify_vendor_and_toggle_user(client):
     with client.application.app_context():
         assert VendorProfile.query.get(vid).is_verified is True
         assert User.query.get(uid).is_active is False
+
+
+def test_admin_api_summary_auth_and_payload(client):
+    assert client.get('/admin/api/summary', follow_redirects=False).status_code == 302
+
+    client.post('/auth/login', data={'email': 'org@test.com', 'password': 'pass123'})
+    assert client.get('/admin/api/summary').status_code == 403
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'admin@test.com', 'password': 'admin123'})
+    res = client.get('/admin/api/summary')
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body['total_users'] == 3
+    assert body['pending_vendors'] == 1
