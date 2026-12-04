@@ -87,3 +87,20 @@ def test_guests_search_and_rsvp_filter(client):
     res = client.get(f'/guests/event/{eid}?rsvp=confirmed')
     assert b'Aarav Patel' in res.data
     assert b'Meera Rao' not in res.data
+
+
+def test_guests_csv_import_adds_records(client):
+    import io
+    client.post('/auth/login', data={'email': 'orgg@test.com', 'password': 'pass123'})
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='annual-gala').first().id
+
+    csv_bytes = io.BytesIO(b'name,email,phone\nRohan Das,rohan@example.com,9123456789\n')
+    res = client.post(
+        f'/guests/event/{eid}/import',
+        data={'csv_file': (csv_bytes, 'guests.csv')},
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    assert b'Rohan Das' in res.data
