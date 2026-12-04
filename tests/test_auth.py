@@ -35,3 +35,11 @@ def test_user_registration(client):
     }, follow_redirects=True)
     assert response.status_code == 200
     assert b"Account created! Please log in." in response.data
+
+
+def test_public_pages_and_health(client):
+    assert client.get('/about').status_code == 200
+    assert client.get('/contact').status_code == 200
+    res = client.get('/health')
+    assert res.status_code == 200
+    assert res.get_json() == {'status': 'ok', 'service': 'Eventora'}
