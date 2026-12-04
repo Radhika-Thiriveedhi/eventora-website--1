@@ -5,6 +5,7 @@ from datetime import datetime
 
 
 def generate_booking_ref():
+    """Generate a unique uppercase EVT-prefixed booking reference."""
     chars = string.ascii_uppercase + string.digits
     return 'EVT-' + ''.join(random.choices(chars, k=8))
 
@@ -14,6 +15,7 @@ def generate_invitation_code():
 
 
 def slugify(text):
+    """Normalize arbitrary text into a URL-safe lowercase hyphenated slug."""
     s = text.lower()
     s = re.sub(r'[^\w\s-]', '', s)
     s = re.sub(r'[-\s]+', '-', s)
@@ -21,6 +23,7 @@ def slugify(text):
 
 
 def format_currency(amount, symbol='₹'):
+    """Format numeric currency amounts with thousands separators."""
     if amount is None:
         return f'{symbol}0'
     return f'{symbol}{amount:,.0f}'
