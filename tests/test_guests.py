@@ -74,3 +74,16 @@ def test_guests_api_rsvp_summary_and_isolation(client):
     client.get('/auth/logout')
     client.post('/auth/login', data={'email': 'otherorgg@test.com', 'password': 'pass123'})
     assert client.get(f'/guests/api/event/{eid}/summary').status_code == 403
+
+
+def test_guests_search_and_rsvp_filter(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='annual-gala').first().id
+        db.session.add(Guest(event_id=eid, name='Aarav Patel', email='aarav@example.com', rsvp_status='confirmed', invitation_code='INV-A1'))
+        db.session.add(Guest(event_id=eid, name='Meera Rao', email='meera@example.com', rsvp_status='declined', invitation_code='INV-M1'))
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'orgg@test.com', 'password': 'pass123'})
+    res = client.get(f'/guests/event/{eid}?rsvp=confirmed')
+    assert b'Aarav Patel' in res.data
+    assert b'Meera Rao' not in res.data
