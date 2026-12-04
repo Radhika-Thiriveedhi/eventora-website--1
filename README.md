@@ -99,3 +99,23 @@ Open your browser and navigate to **`http://localhost:5000`**.
 | **Organizer** | `organizer@eventora.com` | `test123` | Event creation, budget tracker, guest RSVP, venues |
 | **Vendor** | `vendor@eventora.com` | `test123` | Manage catering service, accept/reject requests, earnings |
 | **Customer** | `customer@eventora.com` | `test123` | Browse public events, ticket booking, view receipt |
+
+---
+
+## 🔌 JSON API Endpoints
+
+- `GET /health` — Service health check (`status: ok`)
+- `GET /api/events` — Public events feed (optional `?category=` filter)
+- `GET /venues/api/list` — Active venues directory (optional `?city=` filter)
+- `GET /vendors/api/list` — Verified available vendor marketplace (optional `?category=` filter)
+- `GET /notifications/count` — Unread notifications count for authenticated user
+- `GET /budget/api/event/<eid>/summary` — Organizer-scoped event budget and expense rollup
+
+## 🧪 Automated Testing & Contributors
+
+Run the full pytest suite:
+```bash
+python -m pytest -v
+```
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor details.
