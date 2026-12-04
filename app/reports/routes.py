@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Event, Booking, Expense, Budget, Guest, VendorBooking
@@ -65,3 +65,27 @@ def event_report(eid):
                            confirmed_guests=confirmed_guests,
                            confirmed_bookings=confirmed_bookings,
                            total_revenue=total_revenue, total_expenses=total_expenses)
+
+
+@reports_bp.route('/api/summary')
+@login_required
+@organizer_required
+def api_summary():
+    """Return revenue, booking, and event counts for admin or current organizer."""
+    if current_user.role == 'admin':
+        total_events = Event.query.count()
+        total_bookings = Booking.query.count()
+        total_revenue = db.session.query(func.sum(Booking.total_amount)).filter_by(
+            payment_status='paid').scalar() or 0
+    else:
+        event_ids = [e.id for e in Event.query.filter_by(organizer_id=current_user.id).all()]
+        total_events = len(event_ids)
+        total_bookings = Booking.query.filter(Booking.event_id.in_(event_ids)).count() if event_ids else 0
+        total_revenue = db.session.query(func.sum(Booking.total_amount)).filter(
+            Booking.event_id.in_(event_ids), Booking.payment_status == 'paid'
+        ).scalar() or 0 if event_ids else 0
+    return jsonify({
+        'total_events': total_events,
+        'total_bookings': total_bookings,
+        'total_revenue': float(total_revenue),
+    })

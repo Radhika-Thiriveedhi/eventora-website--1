@@ -69,3 +69,10 @@ def test_reports_blocks_unauthenticated_and_customer(client):
     assert client.get('/reports/', follow_redirects=False).status_code == 302
     client.post('/auth/login', data={'email': 'custr@test.com', 'password': 'pass123'})
     assert client.get('/reports/').status_code == 403
+
+
+def test_reports_api_summary(client):
+    client.post('/auth/login', data={'email': 'orgr@test.com', 'password': 'pass123'})
+    res = client.get('/reports/api/summary')
+    assert res.status_code == 200
+    assert res.get_json() == {'total_events': 1, 'total_bookings': 1, 'total_revenue': 3000.0}
