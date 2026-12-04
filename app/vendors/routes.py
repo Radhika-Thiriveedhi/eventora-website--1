@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import VendorProfile, VendorBooking, VendorReview, Event, Notification, User
@@ -164,3 +164,23 @@ def dashboard():
     return render_template('vendor/dashboard.html', profile=profile, pending=pending,
                            accepted=accepted, completed=completed, total_earned=total_earned,
                            recent_requests=recent_requests)
+
+
+@vendors_bp.route('/api/list')
+def api_list():
+    """Return verified available vendors as JSON with optional category filter."""
+    category = request.args.get('category', '').strip()
+    query = VendorProfile.query.filter_by(is_verified=True, is_available=True)
+    if category:
+        query = query.filter_by(category=category)
+    items = query.order_by(VendorProfile.business_name).all()
+    return jsonify([
+        {
+            'id': v.id,
+            'business_name': v.business_name,
+            'category': v.category,
+            'base_price': float(v.base_price or 0),
+            'location': v.location,
+        }
+        for v in items
+    ])
