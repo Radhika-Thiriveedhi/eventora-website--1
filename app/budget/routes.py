@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Budget, Expense, Event
@@ -83,3 +83,25 @@ def delete_expense(expid):
     db.session.commit()
     flash('Expense removed.', 'info')
     return redirect(url_for('budget.view', eid=eid))
+
+
+@budget_bp.route('/api/event/<int:eid>/summary')
+@login_required
+@organizer_required
+def api_summary(eid):
+    """Return JSON budget and expense variance summary for an owned event."""
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        return jsonify({'error': 'Not authorised'}), 403
+    budget = Budget.query.filter_by(event_id=eid).first()
+    expenses = budget.expenses.all() if budget else []
+    total_budget = float(budget.total_budget) if budget else 0.0
+    total_estimated = sum(float(e.estimated_amount or 0) for e in expenses)
+    total_actual = sum(float(e.actual_amount or 0) for e in expenses)
+    return jsonify({
+        'event_id': event.id,
+        'total_budget': total_budget,
+        'total_estimated': total_estimated,
+        'total_actual': total_actual,
+        'remaining': total_budget - total_actual,
+    })
