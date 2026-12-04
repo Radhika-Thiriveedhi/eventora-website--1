@@ -111,3 +111,25 @@ def customer_home():
 def health():
     """Return service health status payload."""
     return jsonify({'status': 'ok', 'service': 'Eventora'}), 200
+
+
+@public_bp.route('/api/events')
+def api_events():
+    """Return public upcoming events as JSON with optional category filter."""
+    category = request.args.get('category', '').strip()
+    query = Event.query.filter_by(is_public=True)
+    if category:
+        query = query.filter(Event.category.ilike(category))
+    items = query.order_by(Event.event_date).all()
+    return jsonify([
+        {
+            'id': ev.id,
+            'title': ev.title,
+            'slug': ev.slug,
+            'category': ev.category,
+            'status': ev.status,
+            'location': ev.location,
+            'ticket_price': float(ev.ticket_price or 0),
+        }
+        for ev in items
+    ])
