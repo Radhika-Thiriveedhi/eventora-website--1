@@ -1,5 +1,10 @@
 # Eventora – Smart Event Management & Planning Platform
 
+[![Python](https://img.shields.io/badge/Python-3.11-d97706.svg)](https://python.org)
+[![Flask](https://img.shields.io/badge/Flask-3.0-1a1a2e.svg)](https://flask.palletsprojects.com)
+[![Tests](https://img.shields.io/badge/Tests-44_Passing-10b981.svg)](#-automated-testing--contributors)
+[![CI](https://github.com/Radhika-Thiriveedhi/eventora-website--1/actions/workflows/ci.yml/badge.svg)](https://github.com/Radhika-Thiriveedhi/eventora-website--1/actions/workflows/ci.yml)
+
 > A production-ready, full-stack business management and planning platform for real event organizers, vendors, venues, and attendees.
 
 ---
@@ -51,6 +56,7 @@ EVENTORA/
 │   ├── notifications/        # In-app reactive notification system
 │   ├── reports/              # Visual business intelligence & audits
 │   ├── public/               # Public storefront & landing pages
+│   ├── services/             # Domain services (venue conflict checks & pricing)
 │   ├── utils/                # Role decorators, slug generator & currency helpers
 │   └── templates/            # Jinja2 templates for all user journeys
 ├── static/
@@ -120,7 +126,12 @@ Open your browser and navigate to **`http://localhost:5000`**.
 Run the full pytest suite:
 ```bash
 python -m pytest -v
+python scripts/verify_platform.py
 ```
+
+### Architecture, Docs & Policies
+- [System Architecture](docs/ARCHITECTURE.md) • [JSON API Reference](docs/API_REFERENCE.md) • [Developer Guide](docs/DEVELOPER_GUIDE.md)
+- [Contributing Guidelines](CONTRIBUTING.md) • [Code of Conduct](CODE_OF_CONDUCT.md) • [Security Policy](SECURITY.md)
 
 See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor details.
 - [Release Changelog](CHANGELOG.md)
