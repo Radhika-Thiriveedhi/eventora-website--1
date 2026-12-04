@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request
+from flask import Blueprint, render_template, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
 from app.models import Event, Venue, VendorProfile, Booking, User
 
@@ -105,3 +105,9 @@ def customer_home():
     return render_template('customer/dashboard.html', my_bookings=my_bookings,
                            upcoming_events=upcoming_events, unread=unread,
                            total_bookings=total_bookings, confirmed=confirmed)
+
+
+@public_bp.route('/health')
+def health():
+    """Return service health status payload."""
+    return jsonify({'status': 'ok', 'service': 'Eventora'}), 200
