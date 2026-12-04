@@ -63,3 +63,9 @@ def test_reports_index_and_event_summary(client):
     res_ev = client.get(f'/reports/event/{eid}')
     assert res_ev.status_code == 200
     assert b'Tech Leadership Forum' in res_ev.data
+
+
+def test_reports_blocks_unauthenticated_and_customer(client):
+    assert client.get('/reports/', follow_redirects=False).status_code == 302
+    client.post('/auth/login', data={'email': 'custr@test.com', 'password': 'pass123'})
+    assert client.get('/reports/').status_code == 403

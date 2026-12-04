@@ -78,3 +78,20 @@ def test_budget_api_summary_and_auth(client):
     client.get('/auth/logout')
     client.post('/auth/login', data={'email': 'otherorg@test.com', 'password': 'pass123'})
     assert client.get(f'/budget/api/event/{eid}/summary').status_code == 403
+
+
+def test_http_budget_view_and_add_expense(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='corporate-expo').first().id
+
+    client.post('/auth/login', data={'email': 'orgb@test.com', 'password': 'pass123'})
+    assert client.get(f'/budget/event/{eid}').status_code == 200
+
+    res = client.post(f'/budget/event/{eid}/add-expense', data={
+        'category': 'lighting',
+        'description': 'Stage Rig',
+        'estimated_amount': '15000',
+        'actual_amount': '14500',
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Stage Rig' in res.data
