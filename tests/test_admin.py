@@ -72,3 +72,9 @@ def test_admin_api_summary_auth_and_payload(client):
     body = res.get_json()
     assert body['total_users'] == 3
     assert body['pending_vendors'] == 1
+
+
+def test_admin_subconsoles_render(client):
+    client.post('/auth/login', data={'email': 'admin@test.com', 'password': 'admin123'})
+    for path in ['/admin/users', '/admin/vendors', '/admin/events', '/admin/bookings', '/admin/reports', '/admin/settings']:
+        assert client.get(path).status_code == 200
