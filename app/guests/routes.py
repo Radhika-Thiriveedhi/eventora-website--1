@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request, make_response
+from flask import Blueprint, render_template, redirect, url_for, flash, request, make_response, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Guest, Event
@@ -128,3 +128,23 @@ def delete_guest(gid):
     db.session.commit()
     flash('Guest removed.', 'info')
     return redirect(url_for('guests.list_guests', eid=eid))
+
+
+@guests_bp.route('/api/event/<int:eid>/summary')
+@login_required
+@organizer_required
+def api_rsvp_summary(eid):
+    """Return RSVP breakdown counts for an organizer's event as JSON."""
+    event = Event.query.get_or_404(eid)
+    if current_user.role != 'admin' and event.organizer_id != current_user.id:
+        return jsonify({'error': 'Not authorised'}), 403
+    confirmed = Guest.query.filter_by(event_id=eid, rsvp_status='confirmed').count()
+    declined = Guest.query.filter_by(event_id=eid, rsvp_status='declined').count()
+    pending = Guest.query.filter_by(event_id=eid, rsvp_status='pending').count()
+    return jsonify({
+        'event_id': eid,
+        'confirmed': confirmed,
+        'declined': declined,
+        'pending': pending,
+        'total': confirmed + declined + pending,
+    })

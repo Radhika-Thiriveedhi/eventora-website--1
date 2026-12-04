@@ -53,3 +53,24 @@ def test_add_checkin_and_export_guests(client):
     assert res_exp.status_code == 200
     assert 'text/csv' in res_exp.content_type
     assert b'Priya Nair' in res_exp.data
+
+
+def test_guests_api_rsvp_summary_and_isolation(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='annual-gala').first().id
+        other = User(name='OtherOrg', email='otherorgg@test.com', role='organizer', is_active=True)
+        other.set_password('pass123')
+        db.session.add(other)
+        db.session.flush()
+        db.session.add(Guest(event_id=eid, name='Guest One', rsvp_status='confirmed', invitation_code='INV-0001'))
+        db.session.add(Guest(event_id=eid, name='Guest Two', rsvp_status='pending', invitation_code='INV-0002'))
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'orgg@test.com', 'password': 'pass123'})
+    res = client.get(f'/guests/api/event/{eid}/summary')
+    assert res.status_code == 200
+    assert res.get_json() == {'event_id': eid, 'confirmed': 1, 'declined': 0, 'pending': 1, 'total': 2}
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'otherorgg@test.com', 'password': 'pass123'})
+    assert client.get(f'/guests/api/event/{eid}/summary').status_code == 403
