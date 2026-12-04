@@ -63,3 +63,13 @@ def test_public_api_events_and_category_filter(client):
     res_corp = client.get('/api/events?category=corporate')
     assert len(res_corp.get_json()) == 1
     assert client.get('/api/events?category=wedding').get_json() == []
+
+
+def test_organizer_events_api_list(client):
+    assert client.get('/organizer/events/api/list', follow_redirects=False).status_code == 302
+    client.post('/auth/login', data={'email': 'org@test.com', 'password': 'pass123'})
+    res = client.get('/organizer/events/api/list')
+    assert res.status_code == 200
+    items = res.get_json()
+    assert len(items) == 1
+    assert items[0]['title'] == 'Sample Summit'
