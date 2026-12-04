@@ -4,6 +4,7 @@ from flask_login import current_user
 
 
 def role_required(*roles):
+    """Restrict route access to authenticated users with one of the specified roles."""
     def decorator(f):
         @wraps(f)
         def decorated_function(*args, **kwargs):
@@ -17,10 +18,12 @@ def role_required(*roles):
 
 
 def admin_required(f):
+    """Require administrator role for protected admin routes."""
     return role_required('admin')(f)
 
 
 def organizer_required(f):
+    """Allow organizer or admin users to access event management routes."""
     return role_required('organizer', 'admin')(f)
 
 
