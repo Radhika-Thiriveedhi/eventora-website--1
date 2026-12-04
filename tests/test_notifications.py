@@ -38,3 +38,18 @@ def test_notifications_count_and_mark_all_read(client):
     res_read = client.post('/notifications/mark-all-read', follow_redirects=True)
     assert res_read.status_code == 200
     assert client.get('/notifications/count').get_json()['count'] == 0
+
+
+def test_notifications_require_authentication(client):
+    assert client.get('/notifications/', follow_redirects=False).status_code == 302
+    assert client.get('/notifications/count', follow_redirects=False).status_code == 302
+
+
+def test_notifications_mark_single_read(client):
+    client.post('/auth/login', data={'email': 'custn@test.com', 'password': 'pass123'})
+    with client.application.app_context():
+        nid = Notification.query.filter_by(title='Ticket Ready').first().id
+
+    res = client.get(f'/notifications/{nid}/read', follow_redirects=True)
+    assert res.status_code == 200
+    assert client.get('/notifications/count').get_json()['count'] == 1
