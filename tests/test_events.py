@@ -73,3 +73,20 @@ def test_organizer_events_api_list(client):
     items = res.get_json()
     assert len(items) == 1
     assert items[0]['title'] == 'Sample Summit'
+
+
+def test_organizer_create_calendar_and_budget_ownership_guard(client):
+    with client.application.app_context():
+        other = User(name='OtherOrgE', email='otherorge@test.com', role='organizer', is_active=True)
+        other.set_password('pass123')
+        db.session.add(other)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'org@test.com', 'password': 'pass123'})
+    assert client.get('/organizer/events/calendar').status_code == 200
+    assert client.post('/organizer/events/create', data={'title': ''}, follow_redirects=True).status_code == 200
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'otherorge@test.com', 'password': 'pass123'})
+    res = client.get('/budget/event/1', follow_redirects=True)
+    assert b'Not authorised' in res.data
