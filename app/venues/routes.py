@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Venue, VenueBooking, Event, Notification
@@ -125,3 +125,23 @@ def respond_booking(bid):
         db.session.commit()
         flash(f'Booking {action}.', 'success')
     return redirect(url_for('venues.my_bookings'))
+
+
+@venues_bp.route('/api/list')
+def api_list():
+    """Return active venues as JSON with optional city filter."""
+    city = request.args.get('city', '').strip()
+    query = Venue.query.filter_by(is_active=True)
+    if city:
+        query = query.filter(Venue.city.ilike(f'%{city}%'))
+    items = query.order_by(Venue.name).all()
+    return jsonify([
+        {
+            'id': v.id,
+            'name': v.name,
+            'city': v.city,
+            'capacity': v.capacity,
+            'price_per_day': float(v.price_per_day or 0),
+        }
+        for v in items
+    ])

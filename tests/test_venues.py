@@ -30,3 +30,18 @@ def test_venues_list(client):
     res = client.get('/venues/')
     assert res.status_code == 200
     assert b"Emerald Banquet" in res.data
+
+
+def test_venues_api_list_and_city_filter(client):
+    with client.application.app_context():
+        v2 = Venue(name="Lakefront Lawn", city="Udaipur", capacity=500, price_per_day=75000)
+        db.session.add(v2)
+        db.session.commit()
+
+    res_all = client.get('/venues/api/list')
+    assert res_all.status_code == 200
+    assert len(res_all.get_json()) == 2
+
+    res_city = client.get('/venues/api/list?city=Udaipur')
+    names = [item['name'] for item in res_city.get_json()]
+    assert names == ['Lakefront Lawn']
