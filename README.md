@@ -110,6 +110,10 @@ Open your browser and navigate to **`http://localhost:5000`**.
 - `GET /vendors/api/list` — Verified available vendor marketplace (optional `?category=` filter)
 - `GET /notifications/count` — Unread notifications count for authenticated user
 - `GET /budget/api/event/<eid>/summary` — Organizer-scoped event budget and expense rollup
+- `GET /organizer/events/api/list` — Authenticated role-scoped events JSON list
+- `GET /guests/api/event/<eid>/summary` — Event RSVP breakdown JSON summary
+- `GET /reports/api/summary` — Organizer/admin revenue and booking metrics JSON
+- `GET /admin/api/summary` — Admin platform KPI metrics JSON
 
 ## 🧪 Automated Testing & Contributors
 
@@ -119,3 +123,4 @@ python -m pytest -v
 ```
 
 See [CONTRIBUTORS.md](CONTRIBUTORS.md) for contributor details.
+- [Release Changelog](CHANGELOG.md)
