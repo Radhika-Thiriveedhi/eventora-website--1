@@ -3,6 +3,7 @@ from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Venue, VenueBooking, Event, Notification
 from app.utils.decorators import organizer_required
+from app.services.venue_service import has_booking_conflict, calculate_booking_total
 from datetime import datetime
 
 venues_bp = Blueprint('venues', __name__)
@@ -78,18 +79,10 @@ def book(vid):
     except (ValueError, TypeError):
         flash('Invalid dates provided.', 'danger')
         return redirect(url_for('venues.detail', vid=vid))
-    # Conflict check
-    conflict = VenueBooking.query.filter(
-        VenueBooking.venue_id == vid,
-        VenueBooking.status == 'confirmed',
-        VenueBooking.start_date < end,
-        VenueBooking.end_date > start
-    ).first()
-    if conflict:
+    if has_booking_conflict(vid, start, end):
         flash('Venue is already booked for those dates. Please choose different dates.', 'danger')
         return redirect(url_for('venues.detail', vid=vid))
-    days = (end - start).days or 1
-    total = venue.price_per_day * days if venue.price_per_day else 0
+    total = calculate_booking_total(venue, start, end)
     vb = VenueBooking(
         venue_id=vid,
         event_id=event_id,

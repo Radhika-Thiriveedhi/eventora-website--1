@@ -56,3 +56,25 @@ def test_venues_search_query_and_city_filter(client):
     assert res.status_code == 200
     assert b'Royal Courtyard' in res.data
     assert b'Emerald Banquet' not in res.data
+
+
+def test_venue_service_conflict_and_total_calculation(client):
+    from datetime import datetime, timedelta
+    from app.models import User, VenueBooking
+    from app.services.venue_service import has_booking_conflict, calculate_booking_total
+
+    with client.application.app_context():
+        v = Venue.query.first()
+        u = User(name='VOrg', email='vorg@test.com', role='organizer', is_active=True)
+        u.set_password('pass123')
+        db.session.add(u)
+        db.session.commit()
+
+        s = datetime.utcnow() + timedelta(days=5)
+        e = s + timedelta(days=2)
+        assert calculate_booking_total(v, s, e) == 100000.0
+        assert has_booking_conflict(v.id, s, e) is False
+
+        db.session.add(VenueBooking(venue_id=v.id, organizer_id=u.id, start_date=s, end_date=e, status='confirmed', total_amount=100000.0))
+        db.session.commit()
+        assert has_booking_conflict(v.id, s + timedelta(days=1), e + timedelta(days=1)) is True
