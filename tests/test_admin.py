@@ -72,3 +72,21 @@ def test_admin_api_summary_auth_and_payload(client):
     body = res.get_json()
     assert body['total_users'] == 3
     assert body['pending_vendors'] == 1
+
+
+def test_admin_subconsoles_render(client):
+    client.post('/auth/login', data={'email': 'admin@test.com', 'password': 'admin123'})
+    for path in ['/admin/users', '/admin/vendors', '/admin/events', '/admin/bookings', '/admin/reports', '/admin/settings']:
+        assert client.get(path).status_code == 200
+
+
+def test_admin_cannot_deactivate_admin_account(client):
+    client.post('/auth/login', data={'email': 'admin@test.com', 'password': 'admin123'})
+    with client.application.app_context():
+        aid = User.query.filter_by(email='admin@test.com').first().id
+
+    res = client.get(f'/admin/users/{aid}/toggle', follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Cannot deactivate admin accounts.' in res.data
+    with client.application.app_context():
+        assert User.query.get(aid).is_active is True
