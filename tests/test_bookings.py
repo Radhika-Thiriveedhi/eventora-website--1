@@ -55,3 +55,11 @@ def test_booking_created(client):
         assert bk is not None
         assert bk.total_amount == 400.0
         assert bk.tickets == 2
+
+
+def test_bookings_list_requires_login_and_shows_customer_orders(client):
+    assert client.get('/bookings/', follow_redirects=False).status_code == 302
+    client.post('/auth/login', data={'email': 'custa@test.com', 'password': 'pass123'})
+    res = client.get('/bookings/')
+    assert res.status_code == 200
+    assert b'EVT-TEST001' in res.data
