@@ -63,3 +63,16 @@ def test_bookings_list_requires_login_and_shows_customer_orders(client):
     res = client.get('/bookings/')
     assert res.status_code == 200
     assert b'EVT-TEST001' in res.data
+
+
+def test_http_ticket_booking_validation_and_creation(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='music-night-fest').first().id
+
+    client.post('/auth/login', data={'email': 'custa@test.com', 'password': 'pass123'})
+    bad = client.post(f'/bookings/book/{eid}', data={'tickets': '0'}, follow_redirects=True)
+    assert b'Invalid ticket count.' in bad.data
+
+    ok = client.post(f'/bookings/book/{eid}', data={'tickets': '3', 'notes': 'Front row'}, follow_redirects=True)
+    assert ok.status_code == 200
+    assert b'Booking confirmed!' in ok.data
