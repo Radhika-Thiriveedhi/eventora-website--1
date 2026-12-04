@@ -43,3 +43,19 @@ def time_ago(dt):
     elif diff.seconds > 60:
         return f'{diff.seconds // 60}m ago'
     return 'just now'
+
+
+def safe_float(value, default=0.0):
+    """Convert form or query input to float cleanly without raising."""
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return default
+
+
+def truncate_text(text, max_len=120):
+    """Trim long text with trailing ellipsis for compact card previews."""
+    if not text:
+        return ''
+    text = str(text).strip()
+    return text if len(text) <= max_len else text[:max_len - 3].rstrip() + '...'
