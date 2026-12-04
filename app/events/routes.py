@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Event, Venue, VendorProfile, Booking, Budget, Expense, Guest, Notification, VendorBooking
@@ -160,3 +160,25 @@ def _status_color(status):
         'completed': '#6366f1',
         'cancelled': '#ef4444'
     }.get(status, '#94a3b8')
+
+
+@events_bp.route('/api/list')
+@login_required
+def api_list():
+    """Return role-scoped events list as JSON for dashboard consumers."""
+    if current_user.role == 'organizer':
+        evts = Event.query.filter_by(organizer_id=current_user.id).order_by(Event.event_date.desc()).all()
+    elif current_user.role == 'admin':
+        evts = Event.query.order_by(Event.event_date.desc()).all()
+    else:
+        evts = Event.query.filter_by(is_public=True).order_by(Event.event_date.desc()).all()
+    return jsonify([
+        {
+            'id': e.id,
+            'title': e.title,
+            'status': e.status,
+            'category': e.category,
+            'event_date': e.event_date.isoformat() if e.event_date else None,
+        }
+        for e in evts
+    ])
