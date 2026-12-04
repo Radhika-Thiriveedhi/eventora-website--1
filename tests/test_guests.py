@@ -74,3 +74,33 @@ def test_guests_api_rsvp_summary_and_isolation(client):
     client.get('/auth/logout')
     client.post('/auth/login', data={'email': 'otherorgg@test.com', 'password': 'pass123'})
     assert client.get(f'/guests/api/event/{eid}/summary').status_code == 403
+
+
+def test_guests_search_and_rsvp_filter(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='annual-gala').first().id
+        db.session.add(Guest(event_id=eid, name='Aarav Patel', email='aarav@example.com', rsvp_status='confirmed', invitation_code='INV-A1'))
+        db.session.add(Guest(event_id=eid, name='Meera Rao', email='meera@example.com', rsvp_status='declined', invitation_code='INV-M1'))
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'orgg@test.com', 'password': 'pass123'})
+    res = client.get(f'/guests/event/{eid}?rsvp=confirmed')
+    assert b'Aarav Patel' in res.data
+    assert b'Meera Rao' not in res.data
+
+
+def test_guests_csv_import_adds_records(client):
+    import io
+    client.post('/auth/login', data={'email': 'orgg@test.com', 'password': 'pass123'})
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='annual-gala').first().id
+
+    csv_bytes = io.BytesIO(b'name,email,phone\nRohan Das,rohan@example.com,9123456789\n')
+    res = client.post(
+        f'/guests/event/{eid}/import',
+        data={'csv_file': (csv_bytes, 'guests.csv')},
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    assert b'Rohan Das' in res.data
