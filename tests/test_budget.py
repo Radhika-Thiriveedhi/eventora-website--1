@@ -57,3 +57,24 @@ def test_budget_calculation(client):
         remaining = b.total_budget - spent
         assert spent == 40000.0
         assert remaining == 60000.0
+
+
+def test_budget_api_summary_and_auth(client):
+    with client.application.app_context():
+        eid = Event.query.filter_by(slug='corporate-expo').first().id
+        other = User(name='Other Org', email='otherorg@test.com', role='organizer', is_active=True)
+        other.set_password('pass123')
+        db.session.add(other)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'orgb@test.com', 'password': 'pass123'})
+    res = client.get(f'/budget/api/event/{eid}/summary')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data['total_budget'] == 100000.0
+    assert data['total_actual'] == 40000.0
+    assert data['remaining'] == 60000.0
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'otherorg@test.com', 'password': 'pass123'})
+    assert client.get(f'/budget/api/event/{eid}/summary').status_code == 403
