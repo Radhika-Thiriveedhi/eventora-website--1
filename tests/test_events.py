@@ -51,3 +51,15 @@ def test_public_event_detail(client):
     res = client.get('/events/1')
     assert res.status_code == 200
     assert b"Sample Summit" in res.data
+
+
+def test_public_api_events_and_category_filter(client):
+    res_all = client.get('/api/events')
+    assert res_all.status_code == 200
+    items = res_all.get_json()
+    assert len(items) == 1
+    assert items[0]['title'] == 'Sample Summit'
+
+    res_corp = client.get('/api/events?category=corporate')
+    assert len(res_corp.get_json()) == 1
+    assert client.get('/api/events?category=wedding').get_json() == []
